@@ -4,6 +4,11 @@ Drop your Spotify Wrapped screenshot, find your music twins around the world, an
 
 [![Deploy to Cloudflare](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https://github.com/neshath/twinn-for-spotify)
 
+## Put it live
+
+Cloudflare dashboard → **Workers & Pages** → **Create** → **Import a repository** → pick this repo → **Deploy**.
+The database and plaza rooms are created on the first deploy, and every push to `main` goes live automatically.
+
 ## What runs where (all on Cloudflare)
 
 - `public/index.html`: the whole site (served free, unlimited)
