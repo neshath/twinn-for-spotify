@@ -16,7 +16,7 @@
    PICTURE: Bop large on a frosted glass card over drifting ember, amber and cobalt light, the world map faint behind
    COLOUR and TYPE: night glass; ember red for you, cobalt for your twin, amber glow; Fredoka for headings, Inter for text
    LAYOUT: three screens in one place: drop, loading, people. Everything centred, single column on phones */
-:root{color-scheme:dark;--ink:#fff;--muted:rgba(255,255,255,.68);--red:#ff4a2e;--cob:#5b74ff}
+:root{color-scheme:dark;--ink:#fff;--muted:rgba(255,255,255,.68);--green:#1ed760;--red:#ff4a2e;--cob:#5b74ff}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0;min-height:100%}
 body{color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased;background:#0a0a10}
@@ -25,7 +25,7 @@ h1{font-size:clamp(36px,6vw,58px)}h2{font-size:clamp(28px,4.4vw,42px)}h3{font-si
 p{margin:0}
 .bg{position:fixed;inset:0;z-index:0;overflow:hidden;pointer-events:none}
 .blob{position:absolute;border-radius:50%;filter:blur(90px);opacity:.55;animation:drift 20s ease-in-out infinite alternate}
-.b1{width:48vmax;height:48vmax;background:#ff4a2e;left:-14vmax;top:-16vmax}
+.b1{width:48vmax;height:48vmax;background:#1db954;left:-14vmax;top:-16vmax}
 .b2{width:42vmax;height:42vmax;background:#3d5afe;right:-14vmax;top:24vh;animation-delay:-6s}
 .b3{width:38vmax;height:38vmax;background:#ffb547;left:22vw;bottom:-22vmax;opacity:.38;animation-delay:-11s}
 @keyframes drift{to{transform:translate(6vmax,4vmax) scale(1.08)}}
@@ -35,15 +35,23 @@ nav{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-
 .brand{font:700 20px Fredoka,sans-serif;display:flex;align-items:center;gap:8px}
 .glass{background:linear-gradient(160deg,rgba(255,255,255,.15),rgba(255,255,255,.05));-webkit-backdrop-filter:blur(22px) saturate(160%);backdrop-filter:blur(22px) saturate(160%);border:1px solid rgba(255,255,255,.18);box-shadow:0 24px 60px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.28);border-radius:28px}
 .pill{display:inline-flex;align-items:center;gap:8px;font-size:14px;padding:7px 14px;border-radius:999px;white-space:nowrap}
-.live{width:8px;height:8px;border-radius:50%;background:var(--red);animation:beat 2s infinite}
-@keyframes beat{0%{box-shadow:0 0 0 0 rgba(255,74,46,.7)}70%{box-shadow:0 0 0 8px rgba(255,74,46,0)}100%{box-shadow:0 0 0 0 rgba(255,74,46,0)}}
+.live{width:8px;height:8px;border-radius:50%;background:var(--green);animation:beat 2s infinite}
+@keyframes beat{0%{box-shadow:0 0 0 0 rgba(30,215,96,.7)}70%{box-shadow:0 0 0 8px rgba(30,215,96,0)}100%{box-shadow:0 0 0 0 rgba(30,215,96,0)}}
 .screen{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:12px max(4vw,16px) 40px;text-align:center}
 .hero{width:min(560px,100%);padding:clamp(22px,4vw,40px) clamp(20px,4vw,44px) clamp(26px,4vw,40px)}
 .hero .bop{width:clamp(150px,30vw,200px);margin:-4px auto 6px;display:block}
 .lede{color:var(--muted);font-size:17px;margin:14px auto 0;max-width:40ch}
+#home .hero{padding-top:clamp(8px,3vh,28px)}#home h1{font-size:clamp(40px,8vw,64px)}
+.hl{background:linear-gradient(90deg,#1ed760,#b8ffd2 55%,#e9fbff);-webkit-background-clip:text;background-clip:text;color:transparent}
+#home .big{position:relative;margin-top:30px}
+.snowcap{position:absolute;left:8%;width:84%;top:-8px;height:17px;fill:#fff;filter:drop-shadow(0 2px 2px rgba(0,40,20,.25));pointer-events:none}
+.hooks{display:flex;justify-content:center;flex-wrap:wrap;gap:8px;margin-top:22px}
+@media(max-width:480px){.hooks{gap:6px;flex-wrap:nowrap}.hooks span{font-size:12.5px;padding:5px 9px}}
+.hooks span{padding:6px 11px;border-radius:999px;background:rgba(255,255,255,.11);border:1px solid rgba(255,255,255,.18);font-size:13.5px;font-weight:600;white-space:nowrap}
+#snow{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:-1}
 button{font:inherit;cursor:pointer;border:0;min-height:44px;border-radius:999px;padding:0 22px;font-weight:600;color:var(--ink)}
 button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid #ffd27a;outline-offset:3px}
-.big{margin-top:26px;min-height:66px;padding:0 36px;font:600 21px Fredoka,sans-serif;background:linear-gradient(180deg,#ff6c50,#f2351a);box-shadow:0 14px 34px rgba(255,74,46,.45),inset 0 1px 0 rgba(255,255,255,.45);display:inline-flex;align-items:center;gap:12px;transition:transform .15s}
+.big{margin-top:26px;min-height:66px;padding:0 36px;font:600 21px Fredoka,sans-serif;background:linear-gradient(180deg,#3bea7d,#17b84f);color:#04140a;box-shadow:0 14px 34px rgba(30,215,96,.38),inset 0 1px 0 rgba(255,255,255,.5);display:inline-flex;align-items:center;gap:12px;transition:transform .15s}
 .big:hover{transform:translateY(-2px)}
 .gbtn{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.2)}.gbtn:hover{background:rgba(255,255,255,.2)}
 .links{margin-top:16px;display:flex;justify-content:center;gap:6px;flex-wrap:wrap;font-size:15px;color:var(--muted)}
@@ -57,7 +65,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px soli
 /* loading */
 .ld{width:min(480px,100%);padding:34px 28px}
 .ring{position:relative;width:220px;height:220px;margin:0 auto;display:grid;place-items:center}
-.ring::before{content:"";position:absolute;inset:0;border-radius:50%;background:conic-gradient(from 0deg,transparent 0 55%,#ffb547 75%,#ff4a2e 100%);-webkit-mask:radial-gradient(circle,transparent 62%,#000 63%);mask:radial-gradient(circle,transparent 62%,#000 63%);animation:spin 1.4s linear infinite}
+.ring::before{content:"";position:absolute;inset:0;border-radius:50%;background:conic-gradient(from 0deg,transparent 0 55%,#b8ffd2 75%,#1ed760 100%);-webkit-mask:radial-gradient(circle,transparent 62%,#000 63%);mask:radial-gradient(circle,transparent 62%,#000 63%);animation:spin 1.4s linear infinite}
 .ring .bop{width:170px}
 @keyframes spin{to{transform:rotate(360deg)}}
 .msg{font:600 22px Fredoka,sans-serif;margin-top:18px;min-height:1.3em}
@@ -74,14 +82,14 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px soli
 .top .bop{width:100%;max-width:170px;display:block;margin:0 auto}
 .who{font:600 clamp(24px,3.4vw,32px)/1.1 Fredoka,sans-serif}
 .where{color:var(--muted);margin-top:4px}
-.pct{font:700 clamp(54px,8vw,84px)/1 Fredoka,sans-serif;margin-top:12px;background:linear-gradient(90deg,#ff7a5c,#ffb547);-webkit-background-clip:text;background-clip:text;color:transparent}
+.pct{font:700 clamp(54px,8vw,84px)/1 Fredoka,sans-serif;margin-top:12px;background:linear-gradient(90deg,#1ed760,#b8ffd2);-webkit-background-clip:text;background-clip:text;color:transparent}
 .pct small{font-size:22px;font-weight:600;color:var(--muted);-webkit-text-fill-color:var(--muted);margin-left:8px}
 .love{margin-top:14px;font-size:15px;color:var(--muted)}
 .love .chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
 .love .chip{color:var(--ink);font-size:15px}
 .rare{margin-top:14px;font-size:15px;padding:10px 14px;border-radius:14px;background:rgba(255,181,71,.14);border:1px solid rgba(255,181,71,.3)}
 .tag{display:inline-block;font-size:13px;padding:2px 10px;border-radius:999px;border:1px solid rgba(255,255,255,.25);color:var(--muted);margin-left:8px;vertical-align:3px;font-family:Inter,sans-serif;font-weight:500}
-.tag.on{border-color:var(--red);color:#fff;background:rgba(255,74,46,.25)}
+.tag.on{border-color:var(--green);color:#fff;background:rgba(30,215,96,.22)}
 .more{font:600 20px Fredoka,sans-serif;margin:30px 0 14px;text-align:center}
 .grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
 .mini{padding:16px;display:flex;gap:14px;align-items:center;border-radius:22px}
@@ -102,7 +110,7 @@ label{display:block;font-weight:600;margin:16px 0 6px;font-size:15px}
 input[type=text],textarea{width:100%;font:inherit;font-size:16px;padding:12px 14px;border-radius:14px;border:1px solid rgba(255,255,255,.22);background:rgba(0,0,0,.25);color:var(--ink)}
 input[type=text]{min-height:48px}textarea{resize:vertical}
 .check{display:flex;gap:10px;align-items:flex-start;font-weight:500;margin-top:14px}
-.check input{width:20px;height:20px;accent-color:var(--red);margin-top:2px;flex:none}
+.check input{width:20px;height:20px;accent-color:var(--green);margin-top:2px;flex:none}
 .ac{position:relative}
 .opts{position:absolute;left:0;right:0;top:100%;margin:6px 0 0;padding:6px;list-style:none;background:#1d1d26;border:1px solid rgba(255,255,255,.2);border-radius:14px;z-index:3;max-height:240px;overflow:auto}
 .opts li{padding:10px 12px;border-radius:10px;cursor:pointer}.opts li[aria-selected=true],.opts li:hover{background:rgba(255,255,255,.1)}
@@ -121,7 +129,7 @@ footer{position:relative;z-index:1;text-align:center;font-size:13px;color:var(--
 .whint{background:rgba(20,16,32,.62);padding:8px 14px;border-radius:12px;font-size:14px}
 .wlog{position:absolute;left:14px;top:72px;max-width:min(340px,72%);display:flex;flex-direction:column;gap:4px;pointer-events:none}
 .wlog div{background:rgba(20,16,32,.66);padding:6px 11px;border-radius:10px;font-size:14px;width:fit-content;max-width:100%}
-.wlog .me{background:rgba(255,74,46,.8)}
+.wlog .me{background:rgba(29,185,84,.9);color:#04140a}
 .wcard{position:absolute;width:228px;padding:14px 16px;border-radius:18px;z-index:3;text-align:left}
 .wcard b{font:600 17px Fredoka,sans-serif;display:block}.wp{color:#ffd24a;font-weight:600;font-size:14px;margin-top:2px}.ws{font-size:14px;color:var(--muted);margin-top:4px}
 .wrow{display:flex;gap:8px;margin-top:10px}.wrow button{min-height:40px;padding:0 16px;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.25);font-size:14px}
@@ -186,20 +194,18 @@ a.tip{display:inline-flex;align-items:center;min-height:56px;padding:0 22px;bord
         <button class="gbtn wleave" id="wleave" type="button">Leave</button>
       </div>
     </div>
-<main id="ui">
-  <nav><div class="brand" id="brandBop">Twinn for Spotify</div><span class="navr"><a class="maker" href="https://x.com/nesh3d" target="_blank" rel="noopener">made by @nesh3d</a><span class="pill glass" role="status"><span class="live"></span><span id="count">Loading the live map…</span></span></span></nav>
+<main id="ui"><canvas id="snow" aria-hidden="true"></canvas>
+  <nav><div class="brand" id="brandBop">Twinn for Spotify</div><span class="navr"><span class="pill glass" role="status"><span class="live"></span><span id="count">Loading the live map…</span></span></span></nav>
 
   <section class="screen" id="home">
-    <div class="glass hero">
+    <div class="hero">
       <div id="homeBop"></div>
-      <h1>Find your Spotify twin</h1>
-      <p class="lede">Drop your Spotify Wrapped screenshot. Bop finds the people who listen just like you, anywhere in the world, then you can hang out with them in Twin Plaza.</p>
-      <button class="big" id="drop"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4M6 10l6-6 6 6M4 20h16"/></svg>Drop your Wrapped</button>
+      <h1>Find your <span class="hl">Spotify twin</span></h1>
+      <button class="big" id="drop"><svg class="snowcap" viewBox="0 0 100 20" preserveAspectRatio="none" aria-hidden="true"><path d="M2 15C0 6 9 3 18 5c7-4 15-3 22 0 8-4 17-3 24 0 8-3 17-3 24 1 8 1 11 6 9 10-3 3-7 1-9-1-2 4-7 4-9 0-3 4-9 4-12 0-3 4-8 4-11 0-3 3-8 4-11 0-3 4-9 3-11-1-3 4-8 5-11 1-2 3-5 3-7 0z"/></svg><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4M6 10l6-6 6 6M4 20h16"/></svg>Drop your Wrapped</button>
       <input type="file" id="file" accept="image/*" multiple hidden>
+      <div class="hooks"><span>🔒 No login</span><span>🌍 Worldwide</span><span>❄️ Live plaza</span></div>
       <div class="links"><button class="lk" id="demo">Try an example</button><span aria-hidden="true">·</span><button class="lk" id="typeBtn">Type my artists</button></div>
       <div class="welcome" id="welcome" hidden><span id="welTxt"></span><button class="gbtn" id="welGo" type="button">See my twins</button></div>
-      <div class="parade" id="parade" aria-hidden="true"></div>
-      <p class="fine">No account needed. Your screenshot is never saved.</p>
       <p class="err" id="homeErr" role="status"></p>
     </div>
   </section>
@@ -224,7 +230,7 @@ a.tip{display:inline-flex;align-items:center;min-height:56px;padding:0 22px;bord
       <p class="fine" style="text-align:center;margin-top:14px"><button class="lk" id="forget" type="button" hidden>Forget me (delete my saved profile)</button></p>
     </div>
   </section>
-  <footer>Made by <a class="maker" href="https://x.com/nesh3d" target="_blank" rel="noopener">@nesh3d</a>. Free to use. Love it? <a class="maker" href="https://paypal.me/nesh3d" target="_blank" rel="noopener">Tip on PayPal</a>. Not affiliated with or endorsed by Spotify. Twins marked "sample" are made-up listeners, there so Twin Plaza is never empty.</footer>
+  <footer>by <a class="maker" href="https://x.com/nesh3d" target="_blank" rel="noopener">@nesh3d</a> · <a class="maker" href="https://paypal.me/nesh3d" target="_blank" rel="noopener">Tip on PayPal</a> · Not affiliated with Spotify · "Sample" twins are made up</footer>
 </main>
 
 <div class="drag" id="drag" hidden><div class="glass"><div id="dragBop"></div><h3>Drop it!</h3></div></div>
@@ -285,7 +291,7 @@ const sleep=ms=>new Promise(r=>setTimeout(r,reduce()?Math.min(ms,150):ms));
 const hash=s=>{let h=2166136261;for(const c of String(s))h=Math.imul(h^c.charCodeAt(0),16777619);return(h>>>0)/4294967295};
 
 /* ---------- Bop the mascot ---------- */
-const COL={you:['#ff8466','#e8331a'],twin:['#8aa0ff','#3550e6'],amber:['#ffd98a','#f09a1a'],mint:['#8af0cf','#1fae86'],pink:['#ffa6cf','#e5508f'],sky:['#8fdcff','#1c9ad6']};
+const COL={you:['#6ff59d','#15a347'],twin:['#8aa0ff','#3550e6'],amber:['#ffd98a','#f09a1a'],mint:['#8af0cf','#1fae86'],pink:['#ffa6cf','#e5508f'],sky:['#8fdcff','#1c9ad6']};
 const OTHERS=['amber','mint','pink','sky','twin'];
 let gid=0;
 const ACC_COL={beanie:'#ffb547',cap:'#7c95ff',party:'#8af0cf',bow:'#ff5c8a'};
@@ -339,7 +345,7 @@ function look(p,i){const c=i===0?'twin':OTHERS[Math.floor(hash(p.id)*OTHERS.leng
   const g=(p.g||[]).find(x=>G2ACC[x]);const v=g?G2ACC[g]:['beanie','cap','crown','bow','sprout','party','flower',''][Math.floor(hash(p.id+'a')*8)%8];
   if(v==='cool'||v==='sleepy'||v==='love')mood=v;else acc=v;return{c,mood,acc}}
 const bopOf=(p,i)=>{const l=look(p,i);return bop(l.c,l.mood,l.acc)};
-$('#homeBop').innerHTML=bop('you');$('#dragBop').innerHTML=bop('you','happy');$('#typeBop').innerHTML=bop('amber');
+$('#homeBop').innerHTML=bop('you','','beanie');$('#dragBop').innerHTML=bop('you','happy');$('#typeBop').innerHTML=bop('amber');
 $('#brandBop').insertAdjacentHTML('afterbegin',`<span style="width:30px;display:inline-block">${bop('you')}</span>`);
 
 /* ---------- data ---------- */
@@ -384,7 +390,7 @@ function frame(){const W=svg.clientWidth,H=svg.clientHeight,s=Math.max(Math.min(
 const proj=(f,lat,lng)=>[f.ox+(lng+180)/360*MW*f.s,f.oy+(LAT0-lat)/(LAT0-LAT1)*MH*f.s];
 function drawMap(){const f=frame();if(!f.W)return;let s=DOTS?`<path d="${DOTS}" transform="translate(${f.ox.toFixed(1)} ${f.oy.toFixed(1)}) scale(${f.s.toFixed(4)})" stroke="rgba(255,255,255,.09)" stroke-width="2.7" stroke-linecap="round" fill="none"/>`:'';
   SAMPLES.forEach(p=>{const[x,y]=proj(f,p.lat,p.lng);s+=`<circle cx="${x}" cy="${y}" r="3" fill="none" stroke="rgba(255,255,255,.4)" stroke-width="1.3"/>`});
-  live.forEach(p=>{const[x,y]=proj(f,p.lat+(hash(p.id)-.5)*1.4,p.lng+(hash(p.id+'y')-.5)*1.4);if(fresh.has(p.id)||Date.now()-p.ts<6e5)s+=`<circle class="ping" cx="${x}" cy="${y}" r="5" fill="#ff4a2e"/>`;s+=`<circle cx="${x}" cy="${y}" r="9" fill="#ff4a2e" opacity=".2"/><circle cx="${x}" cy="${y}" r="4" fill="#ff4a2e"/>`});
+  live.forEach(p=>{const[x,y]=proj(f,p.lat+(hash(p.id)-.5)*1.4,p.lng+(hash(p.id+'y')-.5)*1.4);if(fresh.has(p.id)||Date.now()-p.ts<6e5)s+=`<circle class="ping" cx="${x}" cy="${y}" r="5" fill="#1ed760"/>`;s+=`<circle cx="${x}" cy="${y}" r="9" fill="#1ed760" opacity=".2"/><circle cx="${x}" cy="${y}" r="4" fill="#1ed760"/>`});
   if(me&&me.pinned){const[x,y]=proj(f,me.lat,me.lng);s+=`<circle cx="${x}" cy="${y}" r="9" fill="none" stroke="#fff" stroke-width="2"/><circle cx="${x}" cy="${y}" r="4.5" fill="#fff"/>`}
   svg.innerHTML=s}
 const ro=new ResizeObserver(drawMap);ro.observe(svg);
@@ -560,12 +566,12 @@ $('#copy').onclick=async()=>{const ta=$('#shareTxt');try{await navigator.clipboa
 let cardUrl=null;
 async function card(t){try{await Promise.all([document.fonts.load('700 120px Fredoka'),document.fonts.load('600 60px Fredoka')])}catch(e){}
   const c=document.createElement('canvas');c.width=1080;c.height=1920;const x=c.getContext('2d');x.fillStyle='#0a0a10';x.fillRect(0,0,1080,1920);
-  [[150,260,620,'rgba(255,74,46,.55)'],[980,900,560,'rgba(61,90,254,.5)'],[420,1780,520,'rgba(255,181,71,.35)']].forEach(([cx,cy,r,col])=>{const g=x.createRadialGradient(cx,cy,0,cx,cy,r);g.addColorStop(0,col);g.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=g;x.fillRect(0,0,1080,1920)});
+  [[150,260,620,'rgba(30,215,96,.5)'],[980,900,560,'rgba(61,90,254,.5)'],[420,1780,520,'rgba(255,181,71,.35)']].forEach(([cx,cy,r,col])=>{const g=x.createRadialGradient(cx,cy,0,cx,cy,r);g.addColorStop(0,col);g.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=g;x.fillRect(0,0,1080,1920)});
   const draw=svgImg;
   const[a,b]=await Promise.all([draw(bop('you','happy')),draw(bopOf(t.p,0))]);if(a)x.drawImage(a,150,360,380,394);if(b)x.drawImage(b,550,360,380,394);
   x.fillStyle='rgba(255,255,255,.1)';x.strokeStyle='rgba(255,255,255,.25)';x.lineWidth=3;x.beginPath();x.roundRect?x.roundRect(80,820,920,880,60):x.rect(80,820,920,880);x.fill();x.stroke();
   x.fillStyle='#fff';x.font='600 64px Fredoka, sans-serif';x.textAlign='center';x.fillText('My music twin',540,940);
-  const gr=x.createLinearGradient(300,0,780,0);gr.addColorStop(0,'#ff7a5c');gr.addColorStop(1,'#ffb547');x.fillStyle=gr;x.font='700 280px Fredoka, sans-serif';x.fillText(t.pct+'%',540,1220);
+  const gr=x.createLinearGradient(300,0,780,0);gr.addColorStop(0,'#1ed760');gr.addColorStop(1,'#b8ffd2');x.fillStyle=gr;x.font='700 280px Fredoka, sans-serif';x.fillText(t.pct+'%',540,1220);
   x.fillStyle='#fff';x.font='600 70px Fredoka, sans-serif';x.fillText((t.p.n+' in '+t.p.c).slice(0,24),540,1350);
   x.fillStyle='rgba(255,255,255,.72)';x.font='400 44px Inter, sans-serif';const sa=t.shared.map(s=>s.name);const line=sa.length?'We both love '+both(sa.slice(0,3)):'Opposites attract';
   let y=1450,cur='';const lines=[];for(const w of line.split(' ')){if(x.measureText(cur+w).width>800){lines.push(cur.trim());cur=''}cur+=w+' '}lines.push(cur.trim());lines.slice(0,3).forEach((l,i)=>x.fillText(l,540,y+i*60));
@@ -581,7 +587,7 @@ $('#photoBtn').onclick=()=>showSnap(true);
 $('#shuffle').onclick=()=>showSnap(phPosed);
 $('#wcam').onclick=()=>{const w=$('#world');w.classList.remove('flash');void w.offsetWidth;w.classList.add('flash');setTimeout(()=>showSnap(false),380)};
 
-$('#parade').innerHTML=[['amber','wink','beanie'],['mint','star','crown'],['pink','love','bow'],['sky','cool',''],['twin','lol','cap'],['amber','wow','party'],['mint','sleepy','']].map(v=>bop(...v)).join('');
+
 /* ---------- Twin Plaza hooks ---------- */
 function scoreOf(p){if(!artists.length)return{pct:0,shared:[],sg:[]};const rar=k=>MEGA.has(k)?.35:(cnt.get(k)||0)<=1?1:cnt.get(k)===2?.8:.6;const um=new Map(artists.map((x,i)=>[norm(x),i]));let raw=0;const shared=[];(p.a||[]).forEach((x,j)=>{const k=norm(x);if(um.has(k)){raw+=rar(k)*Math.sqrt(rankW(um.get(k))*rankW(j));shared.push(x)}});
   const as=Math.min(1,raw/1.8),pg=p.g||[],sg=pg.filter(g=>genres.has(g)),gs=genres.size&&pg.length?sg.length/Math.min(genres.size,pg.length):0,f=genres.size?.7*as+.3*gs:as;return{pct:Math.min(99,Math.round(100*(1-Math.pow(1-f,1.6)))),shared,sg}}
@@ -589,6 +595,19 @@ window.ST={bop,svgImg,look,SAMPLES,scoreOf,ranked:()=>ranked,artists:()=>artists
 function openWorld(){$('#wPair').innerHTML=bop('you','happy')+(ranked[0]?bopOf(ranked[0].p,0):'');if(!$('#wnick').value)$('#wnick').value=$('#nick').value||'';$('#wErr').textContent='';openSheet('#shWorld')}
 $('#wgo').onclick=()=>{};
 function ui(on){$('#ui').classList.toggle('gone',!on);$('#wtwins').hidden=on||!(window.STW&&STW.spawned())}
+/* falling snow over the menus (pauses in the plaza, when the tab is hidden, and calms down for reduced motion) */
+(()=>{const cv=$('#snow'),U=$('#ui');if(!cv||!cv.getContext)return;const x=cv.getContext('2d');let W=0,H=0,fl=[],raf=0;
+  const calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const mk=top=>({x:Math.random()*W,y:top?-6:Math.random()*H,r:.9+Math.random()*Math.random()*3.8,v:.3+Math.random()*.75,w:Math.random()*6.28,a:.5+Math.random()*.45});
+  function size(){const d=Math.min(2,devicePixelRatio||1);W=innerWidth;H=innerHeight;cv.width=W*d;cv.height=H*d;x.setTransform(d,0,0,d,0,0);
+    const n=Math.round(Math.min(170,W*H/5000)*(calm?.25:1));while(fl.length<n)fl.push(mk(false));fl.length=n}
+  function tick(){raf=0;if(U.classList.contains('gone')||document.hidden)return;x.clearRect(0,0,W,H);x.fillStyle='#fff';const k=calm?.3:1;
+    for(const f of fl){f.y+=f.v*k*(.7+f.r*.3);f.w+=.01*k;f.x+=(Math.sin(f.w)*.4+.12)*k;if(f.y>H+6||f.x>W+6||f.x<-6){Object.assign(f,mk(true))}
+      x.globalAlpha=f.a;x.beginPath();x.arc(f.x,f.y,f.r,0,6.2832);x.fill()}
+    x.globalAlpha=1;raf=requestAnimationFrame(tick)}
+  const go=()=>{if(!raf&&!U.classList.contains('gone')&&!document.hidden)raf=requestAnimationFrame(tick)};
+  addEventListener('resize',size);size();go();document.addEventListener('visibilitychange',go);
+  new MutationObserver(go).observe(U,{attributes:true,attributeFilter:['class']})})();
 $('#plazaBtn').onclick=()=>{if(window.STW&&STW.spawned()){ui(false);return}openWorld()};
 $('#worldForm').onsubmit=e=>{e.preventDefault();const n=$('#wnick').value.trim().slice(0,16);if(!n){$('#wErr').textContent='Pick a nickname so twins know who you are.';return}if(!$('#wadult').checked){$('#wErr').textContent='Twin Plaza is for people 18 and over.';return}
   const city=$('#wcity').value.trim().slice(0,40);$('#shWorld').hidden=true;saveMe(n,city);if(window.STW)STW.spawn(n,city);ui(false);$('#plazaBtn').textContent='Back to Twin Plaza'};
@@ -864,7 +883,7 @@ function drawChar(c, now) {
   const top = sy - z - SH * 0.9;
   ctx.font = `600 ${Math.round(11.5 * Z)}px Inter, sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
   const tag = c.me ? 'You' : c.name + (c.pct ? ' · ' + c.pct + '%' : ''); const tw = ctx.measureText(tag).width + 14 * Z;
-  ctx.fillStyle = c.me ? 'rgba(255,74,46,.92)' : c.live ? 'rgba(27,19,32,.82)' : 'rgba(27,19,32,.55)'; rr(sx - tw / 2, sy + 9 * Z, tw, 17 * Z, 8.5 * Z); ctx.fill(); ctx.fillStyle = '#fff'; ctx.fillText(tag, sx, sy + 17.5 * Z);
+  ctx.fillStyle = c.me ? 'rgba(29,185,84,.95)' : c.live ? 'rgba(27,19,32,.82)' : 'rgba(27,19,32,.55)'; rr(sx - tw / 2, sy + 9 * Z, tw, 17 * Z, 8.5 * Z); ctx.fill(); ctx.fillStyle = c.me ? '#04140a' : '#fff'; ctx.fillText(tag, sx, sy + 17.5 * Z);
   if (c.bubble && now - c.bt < 6500) {
     ctx.font = `500 ${Math.round(13 * Z)}px Inter, sans-serif`; const lines = wrapText(c.bubble, 150 * Z), lh = 16 * Z, bw = Math.max(...lines.map(l => ctx.measureText(l).width)) + 20 * Z, bh = lines.length * lh + 12 * Z;
     const bx = sx - bw / 2, by = top - bh - 10 * Z; ctx.globalAlpha = Math.max(0, Math.min(1, (6500 - (now - c.bt)) / 400));
@@ -972,7 +991,7 @@ async function snap({ posed }) {
   try { await document.fonts.load('600 60px Fredoka'); } catch (e) {}
   const C = document.createElement('canvas'); C.width = 1080; C.height = 1920; const x = C.getContext('2d');
   x.fillStyle = '#140f20'; x.fillRect(0, 0, 1080, 1920);
-  [[120, 160, 660, 'rgba(255,74,46,.5)'], [1000, 1150, 620, 'rgba(61,90,254,.45)'], [380, 1880, 540, 'rgba(255,191,31,.35)']].forEach(([cx, cy, rr, col]) => { const g = x.createRadialGradient(cx, cy, 0, cx, cy, rr); g.addColorStop(0, col); g.addColorStop(1, 'rgba(0,0,0,0)'); x.fillStyle = g; x.fillRect(0, 0, 1080, 1920); });
+  [[120, 160, 660, 'rgba(30,215,96,.45)'], [1000, 1150, 620, 'rgba(61,90,254,.45)'], [380, 1880, 540, 'rgba(255,191,31,.35)']].forEach(([cx, cy, rr, col]) => { const g = x.createRadialGradient(cx, cy, 0, cx, cy, rr); g.addColorStop(0, col); g.addColorStop(1, 'rgba(0,0,0,0)'); x.fillStyle = g; x.fillRect(0, 0, 1080, 1920); });
   x.fillStyle = 'rgba(255,255,255,.14)'; x.strokeStyle = 'rgba(255,255,255,.38)'; x.lineWidth = 3; rp(x, 64, 96, 952, 1312, 58); x.fill(); x.stroke();
   x.save(); rp(x, 90, 122, 900, 1260, 42); x.clip(); x.drawImage(S, 90, 122); x.restore();
   x.fillStyle = '#ffd24a'; rp(x, 118, 150, 236, 58, 29); x.fill(); x.fillStyle = '#1b1320'; x.font = '600 30px Fredoka, sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText('Twin Plaza', 236, 181);
