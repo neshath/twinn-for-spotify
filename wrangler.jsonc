@@ -1,0 +1,16 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "twinn-for-spotify",
+  "main": "src/worker.js",
+  "compatibility_date": "2026-11-01",
+  // the page: served free and unlimited, straight from Cloudflare's edge
+  "assets": { "directory": "./public", "binding": "ASSETS" },
+  // global memory: who joined and what they listen to
+  "d1_databases": [
+    { "binding": "DB", "database_name": "twin-db", "database_id": "4b3f0b7e-2d1c-4a8e-9f61-7c0d2e5a9b13" }
+  ],
+  // Twin Plaza: live rooms of up to 50 people
+  "durable_objects": { "bindings": [{ "name": "PLAZA", "class_name": "Plaza" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Plaza"] }],
+  "observability": { "enabled": true }
+}
