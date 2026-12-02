@@ -426,8 +426,9 @@ function makeRoom(open){let conn=null,state={},subs=[],peers=[],t=null,last=0,jo
   return{presence(patch){for(const[k,v]of Object.entries(patch||{})){if(v===null)delete state[k];else state[k]=v}if(!t)t=setTimeout(flush,Math.max(0,300-(Date.now()-last)));return Promise.resolve()},
     onPeers(f){subs.push(f);setTimeout(()=>f({peers,joined:peers,left:[],updated:[]}),0);return()=>{}}}}
 /* Cloudflare backend: same-site /api (Worker + D1 + Durable Objects) */
-function cfBackend(base,k){const H={'content-type':'application/json','x-twin-id':k.id,'x-twin-secret':k.sec};
-  const call=async(path,opt={})=>{const r=await fetch(base+path,{...opt,headers:H});if(!r.ok)throw new Error('api '+r.status);return r.json()};
+function cfBackend(base,k){const K={id:k.id,sec:k.sec};
+  // plain-text POSTs with the device key in the body: works from any site with no extra CORS round trip
+  const call=async(path,body)=>{const r=await fetch(base+path,{method:'POST',body:JSON.stringify({...K,...(body||{})})});if(!r.ok)throw new Error('api '+r.status);return r.json()};
   const wsUrl=i=>{const u=new URL(base+'/plaza',location.href);u.protocol=u.protocol==='https:'?'wss:':'ws:';u.searchParams.set('room',i);return u.href};
   function open(i,onPeers,onDrop){return new Promise(res=>{let x,done=false,me=null,ping=null;const map=new Map();const fin=v=>{if(!done){done=true;res(v)}};
     const list=()=>[...map].map(([id,s])=>({peer:id,isMe:false,kind:'viewer',guest:false,presence:s||{},updatedAt:Date.now()}));
@@ -442,9 +443,9 @@ function cfBackend(base,k){const H={'content-type':'application/json','x-twin-id
     const c0=conn.close;conn.close=()=>{conn.closed=true;c0()};x.onerror=()=>{}})}
   return{
     async hello(){return call('/hello')},
-    async twins(keys,gs,limit){return call('/twins',{method:'POST',body:JSON.stringify({keys,genres:gs,exclude:k.id,limit})})},
-    async save(row){await call('/me',{method:'PUT',body:JSON.stringify(row)});return true},
-    async forget(){await call('/me',{method:'DELETE'});return true},
+    async twins(keys,gs,limit){return call('/twins',{keys,genres:gs,exclude:k.id,limit})},
+    async save(row){await call('/me/save',row);return true},
+    async forget(){await call('/me/forget');return true},
     room(){return makeRoom(open)}}}
 /* Supabase backend (kept as an option) */
 function sbBackend(c,k){

@@ -42,9 +42,10 @@ async function sha256(s) {
   const b = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(s));
   return [...new Uint8Array(b)].map((x) => x.toString(16).padStart(2, "0")).join("");
 }
-function who(req) {
-  const id = req.headers.get("x-twin-id") || "";
-  const sec = req.headers.get("x-twin-secret") || "";
+// device key comes in the body (simple requests, no CORS preflight) or, for older pages, in headers
+function who(req, b = {}) {
+  const id = String(req.headers.get("x-twin-id") || b.id || "");
+  const sec = String(req.headers.get("x-twin-secret") || b.sec || "");
   return UUID.test(id) && sec.length >= 32 && sec.length <= 128 ? { id: id.toLowerCase(), sec } : null;
 }
 const count = async (db) => ((await db.prepare("SELECT n FROM stats WHERE name='listeners'").first()) || {}).n || 0;
@@ -54,9 +55,9 @@ const pub = (r) => ({
 });
 
 /* ---------- API ---------- */
-async function hello(req, env) {
+async function hello(req, env, b) {
   const db = env.DB; await ensureSchema(db);
-  const w = who(req); let me = null;
+  const w = who(req, b); let me = null;
   if (w) {
     const r = await db.prepare("SELECT * FROM listeners WHERE id=?").bind(w.id).first();
     if (r && r.secret_hash === (await sha256(w.sec))) me = pub(r);
@@ -64,9 +65,8 @@ async function hello(req, env) {
   return json({ n: await count(db), me });
 }
 
-async function twins(req, env) {
+async function twins(req, env, b) {
   const db = env.DB; await ensureSchema(db);
-  let b; try { b = await req.json(); } catch { return json({ error: "bad json" }, 400); }
   const ak = [...new Set(strs(b.keys, 10, 60).filter((k) => KEY.test(k)))].map((k) => "a:" + k);
   const gk = [...new Set(strs(b.genres, 6, 30).map(genreKey).filter((k) => KEY.test(k)))].map((k) => "g:" + k);
   const exclude = typeof b.exclude === "string" ? b.exclude.toLowerCase() : "";
@@ -92,10 +92,9 @@ async function twins(req, env) {
   return json({ rows: top.map((id) => byId.get(id)).filter(Boolean).map(pub), n });
 }
 
-async function save(req, env) {
+async function save(req, env, b) {
   const db = env.DB; await ensureSchema(db);
-  const w = who(req); if (!w) return json({ error: "missing device key" }, 401);
-  let b; try { b = await req.json(); } catch { return json({ error: "bad json" }, 400); }
+  const w = who(req, b); if (!w) return json({ error: "missing device key" }, 401);
   const nick = clean(b.nick, 16); if (!nick) return json({ error: "nickname needed" }, 400);
   const artists = strs(b.artists, 10, 60); if (artists.length < 1) return json({ error: "artists needed" }, 400);
   const genres = strs(b.genres, 6, 30);
@@ -125,9 +124,9 @@ async function save(req, env) {
   return json({ ok: true, n: await count(db) });
 }
 
-async function forget(req, env) {
+async function forget(req, env, b) {
   const db = env.DB; await ensureSchema(db);
-  const w = who(req); if (!w) return json({ error: "missing device key" }, 401);
+  const w = who(req, b); if (!w) return json({ error: "missing device key" }, 401);
   const old = await db.prepare("SELECT secret_hash, keys, updated_at FROM listeners WHERE id=?").bind(w.id).first();
   if (!old) return json({ ok: true });
   if (old.secret_hash !== (await sha256(w.sec))) return json({ error: "not yours" }, 403);
@@ -152,10 +151,18 @@ export default {
         const i = Math.max(0, Math.min(ROOMS - 1, parseInt(url.searchParams.get("room"), 10) || 0));
         return env.PLAZA.get(env.PLAZA.idFromName("plaza-" + i)).fetch(req);
       }
-      if (p === "/api/hello" && req.method === "GET") return await hello(req, env);
-      if (p === "/api/twins" && req.method === "POST") return await twins(req, env);
-      if (p === "/api/me" && req.method === "PUT") return await save(req, env);
-      if (p === "/api/me" && req.method === "DELETE") return await forget(req, env);
+      let b = {};
+      if (req.method !== "GET") {
+        const t = await req.text();
+        if (t.length > 8000) return json({ error: "too big" }, 413);
+        try { b = t ? JSON.parse(t) : {}; } catch { return json({ error: "bad json" }, 400); }
+        if (!b || typeof b !== "object" || Array.isArray(b)) b = {};
+      }
+      const m = req.method;
+      if (p === "/api/hello" && (m === "GET" || m === "POST")) return await hello(req, env, b);
+      if (p === "/api/twins" && m === "POST") return await twins(req, env, b);
+      if ((p === "/api/me" && m === "PUT") || (p === "/api/me/save" && m === "POST")) return await save(req, env, b);
+      if ((p === "/api/me" && m === "DELETE") || (p === "/api/me/forget" && m === "POST")) return await forget(req, env, b);
       return json({ error: "not found" }, 404);
     } catch (e) {
       console.error(e);

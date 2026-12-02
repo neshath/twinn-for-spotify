@@ -9,9 +9,17 @@ Drop your Spotify Wrapped screenshot, find your music twins around the world, an
 Cloudflare dashboard → **Workers & Pages** → **Create** → **Import a repository** → pick this repo → **Deploy**.
 The database and plaza rooms are created on the first deploy, and every push to `main` goes live automatically.
 
+## Short link (twinn.pages.dev)
+
+`pages/index.html` is the same site, pointed at the Worker's API, for a Cloudflare Pages project:
+Workers & Pages → Create → Pages → Import an existing Git repository → this repo → project name `twinn`,
+framework preset **None**, build command empty, build output directory **`pages`** → Save and Deploy.
+Both links share the same twins and the same plaza.
+
 ## What runs where (all on Cloudflare)
 
 - `public/index.html`: the whole site (served free, unlimited)
+- `pages/index.html`: the same site for the short pages.dev link
 - `src/worker.js`: the API and twin search on a D1 database, plus Twin Plaza rooms on Durable Objects (up to 50 people per room)
 
 The database tables are created automatically on first use, so there's no setup step.
