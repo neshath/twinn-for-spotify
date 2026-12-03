@@ -269,7 +269,7 @@ a.tip{display:inline-flex;align-items:center;min-height:56px;padding:0 22px;bord
 
 <div class="sheet" id="shType" hidden><form class="glass panel" id="typeForm">
   <div id="typeBop"></div><h3>Your top artists</h3><p class="err" id="typeMsg" style="color:var(--muted)">Most played first, separated by commas.</p>
-  <textarea id="typeIn" rows="4" placeholder="Hyukoh, Prateek Kuhad, Beach House, Frank Ocean, Laufey" aria-label="Your top artists"></textarea>
+  <textarea id="typeIn" rows="5" placeholder="Hyukoh, Prateek Kuhad, Beach House, Frank Ocean, Laufey" aria-label="Your top artists"></textarea>
   <div class="songsfound" id="songsFound" hidden></div>
   <p class="err" id="typeErr" role="status"></p>
   <div class="row"><button class="big" type="submit">Find my twins</button><button class="gbtn" type="button" data-close>Cancel</button></div>
@@ -560,7 +560,7 @@ document.addEventListener('drop',e=>{e.preventDefault();dragN=0;$('#drag').hidde
 document.addEventListener('paste',e=>{if(!$('#home').hidden){const f=[...(e.clipboardData&&e.clipboardData.files||[])].filter(x=>x.type.startsWith('image/'));if(f.length)fromImages(f)}});
 $('#typeBtn').onclick=()=>{$('#typeErr').textContent='';openSheet('#shType')};
 $('#demo').onclick=()=>run(async()=>({a:['Hyukoh','Prateek Kuhad','Beach House','Frank Ocean','Mac DeMarco','Laufey'],g:['k-indie','dream pop','hindi indie','r&b','indie']}),'Playing an example Wrapped…',true);
-$('#typeForm').onsubmit=e=>{e.preventDefault();const sn=new Set();const a=$('#typeIn').value.split(/[,\n]/).map(x=>x.trim().slice(0,60)).filter(x=>{const k=norm(x);if(!k||sn.has(k))return false;sn.add(k);return true}).slice(0,10);
+$('#typeForm').onsubmit=e=>{e.preventDefault();const sn=new Set();const v=$('#typeIn').value,parts=(v.includes('\n')?v.split('\n'):v.split(',')).map(x=>x.trim());for(let i=0;i<parts.length-1;i++)if(/^tyler$/i.test(parts[i])&&/^the creator$/i.test(parts[i+1]))parts.splice(i,2,'Tyler, The Creator');const a=parts.map(x=>x.slice(0,60)).filter(x=>{const k=norm(x);if(!k||sn.has(k))return false;sn.add(k);return true}).slice(0,10);
   if(a.length<3){$('#typeErr').textContent='Add at least 3 artists so Bop has something to go on.';return}$('#shType').hidden=true;const sg=pendingSongs;pendingSongs=[];run(async()=>({a,g:[],s:sg}),'Listening to your artists…')};
 $('#typeBtn').addEventListener('click',()=>{pendingSongs=[];showSongs()});
 async function shrink(f){const b=await createImageBitmap(f);const k=Math.min(1,1600/Math.max(b.width,b.height));const c=document.createElement('canvas');c.width=Math.round(b.width*k);c.height=Math.round(b.height*k);c.getContext('2d').drawImage(b,0,0,c.width,c.height);return new Promise(r=>c.toBlob(r,'image/jpeg',.85))}
@@ -588,7 +588,10 @@ function parseOne(text){const L=text.split(/\n+/).map(l=>l.replace(/\s+/g,' ').t
       else{const nx=L[it.i+1];if(nx&&!NUMBERED.test(nx)&&!/top (songs|tracks)/i.test(nx))ar=cleanName(nx.split(/,| & | feat\.? /i)[0])}
       if(t.length>=1&&t.length<=80&&!/\d{1,2}:\d{2}/.test(t))sg.push({t,a:okArtist(ar)?ar:''})}}
   else if(items.length>=2&&(artistsCard||!songsCard)){for(const it of items){const n=cleanName(it.t);if(okArtist(n))a.push(n)}}
-  else if(artistsCard){const h=L.findIndex(l=>/top artists/i.test(l));for(const l of L.slice(h+1)){const n=cleanName(l);if(okArtist(n)&&n.split(' ').length<=4)a.push(n);if(a.length>=5)break}}
+  else if(!items.length){const MID=/^(.{2,40}?)\s+(10|[1-9])\s+(.{2,80})$/;const ms=[];let want=1;for(const l of L){const m=l.match(MID);if(m&&+m[2]===want&&!JUNK.test(m[3])){ms.push(m);want++}}
+    if(ms.length>=3){for(const m of ms){const t=cleanName(m[3]).replace(/\.{2,}$|…$/,'').trim(),n=cleanName(m[1]);if(t)sg.push({t,a:''});if(okArtist(n))a.push(n)}
+      return{a,s:sg,kind:'artists'}}}
+  if(!a.length&&!sg.length&&artistsCard){const h=L.findIndex(l=>/top artists/i.test(l));for(const l of L.slice(h+1)){const n=cleanName(l);if(okArtist(n)&&n.split(' ').length<=4)a.push(n);if(a.length>=5)break}}
   return{a,s:sg,kind:songsCard?'songs':artistsCard||a.length?'artists':'other'}}
 function mergeReads(reads){const a=[],s=[],sa=new Set(),ss=new Set();
   for(const r of reads.filter(r=>r.kind==='artists'))for(const n of r.a){const k=norm(n);if(k&&!sa.has(k)){sa.add(k);a.push(n)}}
@@ -597,7 +600,7 @@ function mergeReads(reads){const a=[],s=[],sa=new Set(),ss=new Set();
 function parseOCR(text){return mergeReads([parseOne(text)]).a}
 async function ocrImages(f){const T=await loadTess();const reads=[];for(const file of f.slice(0,4)){const r=await T.recognize(file,'eng');reads.push(parseOne(r&&r.data&&r.data.text||''))}return mergeReads(reads)}
 function fromImages(f){if(!(sample&&imgOK)){show('load');$('#loadBop').innerHTML=bop('you','listen');$('#msg').textContent='Bop is reading your Wrapped…';$('#found').innerHTML='';
-    ocrImages(f).then(r=>{show('home');pendingSongs=r.s;$('#typeIn').value=r.a.join(', ');showSongs();
+    ocrImages(f).then(r=>{show('home');pendingSongs=r.s;$('#typeIn').value=r.a.join('\n');showSongs();
       $('#typeMsg').textContent=r.a.length>=3?'Bop read these. Fix anything that looks off, most played first.':r.a.length||r.s.length?'Bop found a few. Add more top artists, most played first.':"That isn't your Top artists screen. Upload the \"Your top artists\" card (and \"Your top songs\"), or type them here.";$('#typeErr').textContent='';openSheet('#shType')})
       .catch(()=>{show('home');pendingSongs=[];showSongs();$('#typeMsg').textContent="Bop couldn't read that screenshot here. Type your top artists, most played first.";openSheet('#shType')});return}
   run(async()=>{const blobs=await Promise.all(f.slice(0,4).map(shrink));let v;
