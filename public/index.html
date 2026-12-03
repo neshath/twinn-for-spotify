@@ -63,7 +63,9 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px soli
 .drag .glass{padding:30px 40px;border:2px dashed rgba(255,255,255,.5)}
 .drag .bop{width:140px;display:block;margin:0 auto}
 /* loading */
-.ld{width:min(480px,100%);padding:34px 28px}
+.ld{width:min(480px,100%);padding:20px 8px}
+.exbar{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 16px;padding:8px 8px 8px 16px;border-radius:999px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2);font-weight:600;font-size:15px}
+.exbar .big{margin:0;min-height:42px;padding:0 18px;font-size:16px}
 .ring{position:relative;width:220px;height:220px;margin:0 auto;display:grid;place-items:center}
 .ring::before{content:"";position:absolute;inset:0;border-radius:50%;background:conic-gradient(from 0deg,transparent 0 55%,#b8ffd2 75%,#1ed760 100%);-webkit-mask:radial-gradient(circle,transparent 62%,#000 63%);mask:radial-gradient(circle,transparent 62%,#000 63%);animation:spin 1.4s linear infinite}
 .ring .bop{width:170px}
@@ -208,7 +210,7 @@ a.tip{display:inline-flex;align-items:center;min-height:56px;padding:0 22px;bord
   </section>
 
   <section class="screen" id="load" hidden>
-    <div class="glass ld">
+    <div class="ld">
       <div class="ring" id="loadBop"></div>
       <p class="msg" id="msg" role="status">Reading your Wrapped…</p>
       <div class="found" id="found"></div>
@@ -217,7 +219,8 @@ a.tip{display:inline-flex;align-items:center;min-height:56px;padding:0 22px;bord
 
   <section class="screen" id="res" hidden>
     <div class="res">
-      <h2>Your music twin</h2>
+      <div class="exbar" id="exbar" hidden><span>✨ This is an example</span><button class="big" id="exDrop" type="button">Try yours</button></div>
+      <h2 id="resH">Your music twin</h2>
       <div class="glass top" id="top"></div>
       <div class="acts">
         <button class="big" id="plazaBtn">Enter Twin Plaza</button>
@@ -476,7 +479,7 @@ async function refreshPool(){const b=await beReady;if(!b||!artists.length)return
   const r=await withTimeout(b.twins(artists.map(norm).filter(Boolean).slice(0,10),[...genres].slice(0,6),20),6000);
   if(r&&Array.isArray(r.rows)){live=r.rows.filter(x=>x.id!==myId).map(toP);setCount(r.n)}}catch(e){}}
 function memPill(){if(!be)return;const n=Math.max(totalListeners,myRow?1:0);$('#count').textContent=(n?`${n.toLocaleString()} ${n===1?'listener has':'listeners have'} joined`:'Be the first to join')+(here>1?` · ${here} in your plaza room`:'')}
-async function saveMe(nick,city){const b=await beReady;if(!b||!myId)return;const row={nick,city:city||null,artists:artists.slice(0,10),genres:[...genres].slice(0,6),look:window.ST?ST.myLook():{},artist_keys:artists.map(norm).filter(Boolean).slice(0,10)};
+async function saveMe(nick,city){if(isExample)return;const b=await beReady;if(!b||!myId)return;const row={nick,city:city||null,artists:artists.slice(0,10),genres:[...genres].slice(0,6),look:window.ST?ST.myLook():{},artist_keys:artists.map(norm).filter(Boolean).slice(0,10)};
   try{if(await b.save(row)){myRow=row;$('#forget').hidden=false;totalListeners=Math.max(totalListeners,1);memPill()}}catch(e){console.warn('save failed',e)}}
 beReady.then(async b=>{if(!b)return;$('#wMem').hidden=false;memPill();try{const h=await withTimeout(b.hello(),6000);if(!h||h.timeout)return;setCount(h.n);const d=h.me;
   if(d&&Array.isArray(d.artists)&&d.artists.length>=3){myRow=d;$('#forget').hidden=false;$('#wnick').value=d.nick||'';$('#wcity').value=d.city||'';$('#welTxt').textContent='Welcome back, '+String(d.nick||'twin').slice(0,16)+'!';$('#welcome').hidden=false}}catch(e){}});
@@ -501,7 +504,7 @@ document.addEventListener('dragover',e=>e.preventDefault());
 document.addEventListener('drop',e=>{e.preventDefault();dragN=0;$('#drag').hidden=true;const f=[...(e.dataTransfer&&e.dataTransfer.files||[])].filter(x=>x.type.startsWith('image/'));if(f.length&&!$('#home').hidden)fromImages(f)});
 document.addEventListener('paste',e=>{if(!$('#home').hidden){const f=[...(e.clipboardData&&e.clipboardData.files||[])].filter(x=>x.type.startsWith('image/'));if(f.length)fromImages(f)}});
 $('#typeBtn').onclick=()=>{$('#typeErr').textContent='';openSheet('#shType')};
-$('#demo').onclick=()=>run(async()=>({a:['Hyukoh','Prateek Kuhad','Beach House','Frank Ocean','Mac DeMarco','Laufey'],g:['k-indie','dream pop','hindi indie','r&b','indie']}),'Listening to your example Wrapped…');
+$('#demo').onclick=()=>run(async()=>({a:['Hyukoh','Prateek Kuhad','Beach House','Frank Ocean','Mac DeMarco','Laufey'],g:['k-indie','dream pop','hindi indie','r&b','indie']}),'Playing an example Wrapped…',true);
 $('#typeForm').onsubmit=e=>{e.preventDefault();const sn=new Set();const a=$('#typeIn').value.split(/[,\n]/).map(x=>x.trim().slice(0,60)).filter(x=>{const k=norm(x);if(!k||sn.has(k))return false;sn.add(k);return true}).slice(0,10);
   if(a.length<3){$('#typeErr').textContent='Add at least 3 artists so Bop has something to go on.';return}$('#shType').hidden=true;run(async()=>({a,g:[]}),'Listening to your artists…')};
 async function shrink(f){const b=await createImageBitmap(f);const k=Math.min(1,1600/Math.max(b.width,b.height));const c=document.createElement('canvas');c.width=Math.round(b.width*k);c.height=Math.round(b.height*k);c.getContext('2d').drawImage(b,0,0,c.width,c.height);return new Promise(r=>c.toBlob(r,'image/jpeg',.85))}
@@ -527,7 +530,7 @@ function fromImages(f){if(!(sample&&imgOK)){show('load');$('#loadBop').innerHTML
     if(!v||!v.readable)throw{code:'unreadable'};return{a:strs(v.artists,10,60),g:strs(v.genres,6,30).map(g=>g.toLowerCase())}},'Reading your Wrapped…')}
 
 /* ---------- loading -> results ---------- */
-async function run(get,first){show('load');$('#loadBop').innerHTML=bop('you','listen');$('#msg').textContent=first;$('#found').innerHTML='';$('#homeErr').textContent='';
+async function run(get,first,ex){isExample=!!ex;show('load');$('#loadBop').innerHTML=bop('you','listen');$('#msg').textContent=first;$('#found').innerHTML='';$('#homeErr').textContent='';
   const t0=Date.now();let r;
   try{r=await get()}catch(e){show('home');$('#homeErr').textContent=e&&e.code==='rate_limited'?'Bop needs a breather. Try again in a minute.':e&&e.code==='unreadable'?"Bop couldn't spot a top-artists list. Try the screen that lists your top artists.":"Something went wrong reading that. Try again or type your artists.";return}
   const sn=new Set();artists=(r.a||[]).filter(a=>{const k=norm(a);if(!k||sn.has(k))return false;sn.add(k);return true});genres=new Set((r.g||[]).filter(g=>GENRES.includes(g)));
@@ -552,12 +555,14 @@ function render(){const t=ranked[0],p=t.p,sa=t.shared.map(s=>s.name);
     <div class="chips">${sa.length?sa.map(x=>`<span class="chip">♥ ${esc(x)}</span>`).join(''):t.sg.length?t.sg.map(x=>`<span class="chip">${esc(x)}</span>`).join(''):'<span class="chip">Opposites attract</span>'}</div>`;
   $('#grid').innerHTML=ranked.slice(1,7).map((m,i)=>`<div class="glass mini">${bopOf(m.p,i+1)}<div class="mt"><b>${m.p.live?'<i class="dot" title="Real listener"></i>':''}${esc(m.p.n)}${m.p.c?' · '+esc(m.p.c):''}</b><div class="s">${esc((m.shared.length?m.shared.slice(0,3).map(s=>s.name):m.sg.slice(0,2)).join(', ')||'Different vibe')}</div></div><span class="p">${m.pct}%</span></div>`).join('');
   $('#pinBtn').hidden=true;
-  shareBase=`My music twin is ${p.n}${p.c?' in '+p.c:''}: ${t.pct}% match 💚`+(sa.length?` We both love ${both(sa.slice(0,3))}.`:'')+' Find yours:';
+  $('#exbar').hidden=!isExample;$('#resH').textContent=isExample?'Example twin':'Your music twin';
+  shareBase=isExample?'Find your music twin from your Spotify Wrapped 💚':`My music twin is ${p.n}${p.c?' in '+p.c:''}: ${t.pct}% match 💚`+(sa.length?` We both love ${both(sa.slice(0,3))}.`:'')+' Find yours:';
   $('#shareTxt').value=shareBase+' '+SHARE_URL;
   show('res');card(t);if(window.STW)STW.refresh()}
 $('#again').onclick=()=>{show('home');$('#homeErr').textContent=''};
 $('#shareBtn').onclick=()=>openSheet('#shShare');
 if(navigator.share){$('#nshare').hidden=false;$('#copy').className='gbtn'}
+$('#exDrop').onclick=()=>$('#file').click();
 $('#nshare').onclick=async()=>{const full=$('#shareTxt').value;
   try{if(cardBlob&&navigator.canShare){const f=new File([cardBlob],'my-music-twin.png',{type:'image/png'});if(navigator.canShare({files:[f]})){await navigator.share({files:[f],text:full,title:'Twinn for Spotify'});return}}
     await navigator.share({title:'Twinn for Spotify',text:shareBase,url:SHARE_URL})}catch(e){}};
@@ -565,7 +570,7 @@ $('#copy').onclick=async()=>{const ta=$('#shareTxt');try{await navigator.clipboa
 
 /* ---------- share card ---------- */
 let cardUrl=null;
-const SHARE_URL='https://twinn.pages.dev';let shareBase='',cardBlob=null;
+const SHARE_URL='https://twinn.pages.dev';let shareBase='',cardBlob=null,isExample=false;
 async function card(t){try{await Promise.all([document.fonts.load('700 120px Fredoka'),document.fonts.load('600 60px Fredoka')])}catch(e){}
   const c=document.createElement('canvas');c.width=1080;c.height=1920;const x=c.getContext('2d');x.fillStyle='#0a0a10';x.fillRect(0,0,1080,1920);
   [[150,260,620,'rgba(30,215,96,.5)'],[980,900,560,'rgba(61,90,254,.5)'],[420,1780,520,'rgba(255,181,71,.35)']].forEach(([cx,cy,r,col])=>{const g=x.createRadialGradient(cx,cy,0,cx,cy,r);g.addColorStop(0,col);g.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=g;x.fillRect(0,0,1080,1920)});
@@ -611,7 +616,7 @@ function ui(on){$('#ui').classList.toggle('gone',!on);$('#wtwins').hidden=on||!(
   const go=()=>{if(!raf&&!U.classList.contains('gone')&&!document.hidden)raf=requestAnimationFrame(tick)};
   addEventListener('resize',size);size();go();document.addEventListener('visibilitychange',go);
   new MutationObserver(go).observe(U,{attributes:true,attributeFilter:['class']})})();
-$('#plazaBtn').onclick=()=>{if(window.STW&&STW.spawned()){ui(false);return}openWorld()};
+$('#plazaBtn').onclick=()=>{if(window.STW&&STW.spawned()){ui(false);return}$('#wMem').textContent=isExample?'This is an example, so nothing about you is saved.':'Your nickname, city and top artists are saved so twins can find you. You can delete them anytime.';openWorld()};
 $('#worldForm').onsubmit=e=>{e.preventDefault();const n=$('#wnick').value.trim().slice(0,16);if(!n){$('#wErr').textContent='Pick a nickname so twins know who you are.';return}if(!$('#wadult').checked){$('#wErr').textContent='Twin Plaza is for people 18 and over.';return}
   const city=$('#wcity').value.trim().slice(0,40);$('#shWorld').hidden=true;saveMe(n,city);if(window.STW)STW.spawn(n,city);ui(false);$('#plazaBtn').textContent='Back to Twin Plaza'};
 $('#wleave').onclick=()=>{if(window.STW)STW.leave();$('#plazaBtn').textContent='Enter Twin Plaza';show(ranked.length?'res':'home');ui(true)};
