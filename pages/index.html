@@ -48,6 +48,10 @@ nav{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-
 .hooks{display:flex;justify-content:center;flex-wrap:wrap;gap:8px;margin-top:22px}
 @media(max-width:480px){.hooks{gap:6px;flex-wrap:nowrap}.hooks span{font-size:12.5px;padding:5px 9px}}
 .hooks span{padding:6px 11px;border-radius:999px;background:rgba(255,255,255,.11);border:1px solid rgba(255,255,255,.18);font-size:13.5px;font-weight:600;white-space:nowrap}
+#homeBop{cursor:pointer;-webkit-tap-highlight-color:transparent}#homeBop.boing .bop{animation:boing .35s ease}#homeBop.spin .bop{animation:eggspin 1.2s cubic-bezier(.3,1.4,.5,1)}
+@keyframes boing{40%{transform:scale(1.08,.92)}70%{transform:scale(.96,1.05)}}@keyframes eggspin{0%{transform:rotate(0) translateY(0)}40%{transform:rotate(200deg) translateY(-30px)}100%{transform:rotate(360deg) translateY(0)}}
+.soul{display:inline-block;margin-top:12px;padding:6px 14px;border-radius:999px;font-weight:700;background:linear-gradient(90deg,rgba(30,215,96,.3),rgba(255,92,138,.3),rgba(124,149,255,.3));border:1px solid rgba(255,255,255,.3)}
+.wait{margin:18px 0 0;padding:12px 16px;border-radius:18px;background:rgba(30,215,96,.12);border:1px solid rgba(30,215,96,.35);font-size:14.5px;line-height:1.45}
 #snow{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:-1}
 button{font:inherit;cursor:pointer;border:0;min-height:44px;border-radius:999px;padding:0 22px;font-weight:600;color:var(--ink)}
 button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid #ffd27a;outline-offset:3px}
@@ -227,6 +231,7 @@ a.tip{display:inline-flex;align-items:center;min-height:56px;padding:0 22px;bord
         <div class="acts2"><button class="gbtn" id="shareBtn"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3M7 8l5-5 5 5M5 13v7h14v-7"/></svg>Share</button><button class="gbtn" id="photoBtn"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>Photo</button></div>
         <button class="gbtn" id="pinBtn" hidden>Put me on the map</button>
       </div>
+      <p class="wait" id="waitNote" hidden></p>
       <p class="more">More twins</p>
       <div class="grid" id="grid"></div>
       <p class="endl"><button class="lk" id="again">Start over</button><button class="lk" id="forget" type="button" hidden>Delete my profile</button></p>
@@ -314,6 +319,7 @@ function face(mood,ink){const blush=`<ellipse cx="50" cy="106" rx="8" ry="4.5" f
   case'cool':return`<path d="M50 82h56" stroke="${ink}" stroke-width="4"/><rect x="48" y="80" width="27" height="19" rx="8" fill="${ink}"/><rect x="85" y="80" width="27" height="19" rx="8" fill="${ink}"/><path d="M54 85l8 0M91 85l8 0" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".7"/>${blush}<path d="M72 107q9 5 17-3" stroke="${ink}" stroke-width="4" fill="none" stroke-linecap="round"/>`;
   default:return open+blush+smile}}
 function hat(acc,ink){const o=`stroke="${ink}" stroke-width="3" stroke-linejoin="round"`;switch(acc){
+  case'santa':return`<path d="M36 66C38 30 70 12 104 20c14 4 22 14 24 28-8-6-16-8-22-6 8 6 14 14 18 24z" fill="#e8333a" ${o}/><rect x="33" y="56" width="94" height="16" rx="8" fill="#fff" ${o}/><circle cx="128" cy="50" r="10" fill="#fff" ${o}/>`;
   case'beanie':return`<path d="M36 66C38 16 122 16 124 66z" fill="${ACC_COL.beanie}" ${o}/><path d="M60 30v30M80 24v36M100 30v30" stroke="${ink}" stroke-width="2" opacity=".35"/><rect x="33" y="56" width="94" height="16" rx="8" fill="#ffd98a" ${o}/><circle cx="80" cy="17" r="10" fill="#fff" ${o}/>`;
   case'cap':return`<path d="M40 62C42 22 118 22 120 62z" fill="${ACC_COL.cap}" ${o}/><path d="M112 60c14-2 30 2 32 8-8 4-24 4-36 0z" fill="#5a73ff" ${o}/><circle cx="80" cy="26" r="4" fill="${ink}"/>`;
   case'crown':return`<path d="M50 50l6-32 13 16 11-22 11 22 13-16 6 32z" fill="#ffd24a" ${o}/><circle cx="80" cy="40" r="4" fill="#ff5c8a" stroke="${ink}" stroke-width="2"/><circle cx="62" cy="43" r="3" fill="#7fd3ff"/><circle cx="98" cy="43" r="3" fill="#7fd3ff"/>`;
@@ -347,7 +353,7 @@ function look(p,i){const c=i===0?'twin':OTHERS[Math.floor(hash(p.id)*OTHERS.leng
   const g=(p.g||[]).find(x=>G2ACC[x]);const v=g?G2ACC[g]:['beanie','cap','crown','bow','sprout','party','flower',''][Math.floor(hash(p.id+'a')*8)%8];
   if(v==='cool'||v==='sleepy'||v==='love')mood=v;else acc=v;return{c,mood,acc}}
 const bopOf=(p,i)=>{const l=look(p,i);return bop(l.c,l.mood,l.acc)};
-$('#homeBop').innerHTML=bop('you','','beanie');$('#dragBop').innerHTML=bop('you','happy');$('#typeBop').innerHTML=bop('amber');
+$('#dragBop').innerHTML=bop('you','happy');$('#typeBop').innerHTML=bop('amber');
 $('#brandBop').insertAdjacentHTML('afterbegin',`<span style="width:30px;display:inline-block">${bop('you')}</span>`);
 
 /* ---------- data ---------- */
@@ -480,7 +486,7 @@ async function refreshPool(){const b=await beReady;if(!b||!artists.length)return
   if(r&&Array.isArray(r.rows)){live=r.rows.filter(x=>x.id!==myId).map(toP);setCount(r.n)}}catch(e){}}
 function memPill(){if(!be)return;const n=Math.max(totalListeners,myRow?1:0);$('#count').textContent=(n?`${n.toLocaleString()} ${n===1?'listener has':'listeners have'} joined`:'Be the first to join')+(here>1?` · ${here} in your plaza room`:'')}
 async function saveMe(nick,city){if(isExample)return;const b=await beReady;if(!b||!myId)return;const row={nick,city:city||null,artists:artists.slice(0,10),genres:[...genres].slice(0,6),look:window.ST?ST.myLook():{},artist_keys:artists.map(norm).filter(Boolean).slice(0,10)};
-  try{if(await b.save(row)){myRow=row;$('#forget').hidden=false;totalListeners=Math.max(totalListeners,1);memPill()}}catch(e){console.warn('save failed',e)}}
+  try{if(await b.save(row)){myRow=row;$('#forget').hidden=false;$('#waitNote').textContent='✓ You\'re saved. New twins join all the time, so check back in 1 hour or tomorrow.';totalListeners=Math.max(totalListeners,1);memPill()}}catch(e){console.warn('save failed',e)}}
 beReady.then(async b=>{if(!b)return;$('#wMem').hidden=false;memPill();try{const h=await withTimeout(b.hello(),6000);if(!h||h.timeout)return;setCount(h.n);const d=h.me;
   if(d&&Array.isArray(d.artists)&&d.artists.length>=3){myRow=d;$('#forget').hidden=false;$('#wnick').value=d.nick||'';$('#wcity').value=d.city||'';$('#welTxt').textContent='Welcome back, '+String(d.nick||'twin').slice(0,16)+'!';$('#welcome').hidden=false}}catch(e){}});
 /* Live plaza: connects only when you enter, in rooms of up to 50 */
@@ -555,6 +561,10 @@ function render(){const t=ranked[0],p=t.p,sa=t.shared.map(s=>s.name);
     <div class="chips">${sa.length?sa.map(x=>`<span class="chip">♥ ${esc(x)}</span>`).join(''):t.sg.length?t.sg.map(x=>`<span class="chip">${esc(x)}</span>`).join(''):'<span class="chip">Opposites attract</span>'}</div>`;
   $('#grid').innerHTML=ranked.slice(1,7).map((m,i)=>`<div class="glass mini">${bopOf(m.p,i+1)}<div class="mt"><b>${m.p.live?'<i class="dot" title="Real listener"></i>':''}${esc(m.p.n)}${m.p.c?' · '+esc(m.p.c):''}</b><div class="s">${esc((m.shared.length?m.shared.slice(0,3).map(s=>s.name):m.sg.slice(0,2)).join(', ')||'Different vibe')}</div></div><span class="p">${m.pct}%</span></div>`).join('');
   $('#pinBtn').hidden=true;
+  if(t.pct>=95&&!isExample){$('#top').insertAdjacentHTML('beforeend','<div class="soul">✨ Soulmate unlocked</div>');SNOW.set('disco',6000);SNOW.burst()}
+  if(artists.some(a=>norm(a)==='bop'))setTimeout(()=>toast('You listen to Bop? Bop is blushing 🥹'),900);
+  const realN=ranked.filter(m=>m.p.live).length;$('#waitNote').hidden=isExample||realN>=3;
+  $('#waitNote').textContent=myRow?'✓ You\'re saved. New twins join all the time, so check back in 1 hour or tomorrow.':'⏳ Few real twins yet. Enter the plaza to save your spot, then check back in 1 hour or tomorrow.';
   $('#exbar').hidden=!isExample;$('#resH').textContent=isExample?'Example twin':'Your music twin';
   shareBase=isExample?'Find your music twin from your Spotify Wrapped 💚':`My music twin is ${p.n}${p.c?' in '+p.c:''}: ${t.pct}% match 💚`+(sa.length?` We both love ${both(sa.slice(0,3))}.`:'')+' Find yours:';
   $('#shareTxt').value=shareBase+' '+SHARE_URL;
@@ -603,19 +613,43 @@ window.ST={bop,svgImg,look,SAMPLES,scoreOf,ranked:()=>ranked,artists:()=>artists
 function openWorld(){$('#wPair').innerHTML=bop('you','happy')+(ranked[0]?bopOf(ranked[0].p,0):'');if(!$('#wnick').value)$('#wnick').value=$('#nick').value||'';$('#wErr').textContent='';openSheet('#shWorld')}
 $('#wgo').onclick=()=>{};
 function ui(on){$('#ui').classList.toggle('gone',!on);$('#wtwins').hidden=on||!(window.STW&&STW.spawned())}
-/* falling snow over the menus (pauses in the plaza, when the tab is hidden, and calms down for reduced motion) */
-(()=>{const cv=$('#snow'),U=$('#ui');if(!cv||!cv.getContext)return;const x=cv.getContext('2d');let W=0,H=0,fl=[],raf=0;
-  const calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const mk=top=>({x:Math.random()*W,y:top?-6:Math.random()*H,r:.9+Math.random()*Math.random()*3.8,v:.3+Math.random()*.75,w:Math.random()*6.28,a:.5+Math.random()*.45});
+/* falling snow over the menus (pauses in the plaza, when the tab is hidden, and calms down for reduced motion).
+   Easter eggs can switch it to music notes, disco colours, or shake it like a snow globe. */
+const SNOW=(()=>{const cv=$('#snow'),U=$('#ui');const off={set(){},burst(){}};if(!cv||!cv.getContext)return off;const x=cv.getContext('2d');let W=0,H=0,fl=[],raf=0,mode='snow',until=0;
+  const calm=matchMedia('(prefers-reduced-motion: reduce)').matches,DISCO=['#1ed760','#ff5c8a','#7c95ff','#ffd24a','#8af0cf','#ffffff'];
+  const mk=top=>({x:Math.random()*W,y:top?-6:Math.random()*H,r:.9+Math.random()*Math.random()*3.8,v:.3+Math.random()*.75,w:Math.random()*6.28,a:.5+Math.random()*.45,u:0,c:Math.floor(Math.random()*DISCO.length)});
   function size(){const d=Math.min(2,devicePixelRatio||1);W=innerWidth;H=innerHeight;cv.width=W*d;cv.height=H*d;x.setTransform(d,0,0,d,0,0);
     const n=Math.round(Math.min(170,W*H/5000)*(calm?.25:1));while(fl.length<n)fl.push(mk(false));fl.length=n}
-  function tick(){raf=0;if(U.classList.contains('gone')||document.hidden)return;x.clearRect(0,0,W,H);x.fillStyle='#fff';const k=calm?.3:1;
-    for(const f of fl){f.y+=f.v*k*(.7+f.r*.3);f.w+=.01*k;f.x+=(Math.sin(f.w)*.4+.12)*k;if(f.y>H+6||f.x>W+6||f.x<-6){Object.assign(f,mk(true))}
-      x.globalAlpha=f.a;x.beginPath();x.arc(f.x,f.y,f.r,0,6.2832);x.fill()}
+  function tick(){raf=0;if(U.classList.contains('gone')||document.hidden)return;x.clearRect(0,0,W,H);const k=calm?.3:1,m=Date.now()<until?mode:'snow';
+    x.textAlign='center';x.textBaseline='middle';
+    for(const f of fl){f.y+=f.v*k*(.7+f.r*.3)-f.u;f.u*=.95;f.w+=.01*k;f.x+=(Math.sin(f.w)*.4+.12)*k+(f.u>.5?Math.sin(f.w*7)*f.u*.25:0);if(f.y>H+6||f.x>W+6||f.x<-6||f.y<-60){Object.assign(f,mk(true))}
+      x.globalAlpha=f.a;x.fillStyle=m==='disco'?DISCO[f.c]:'#fff';
+      if(m==='notes'){x.font=`${Math.round(10+f.r*5)}px sans-serif`;x.fillText(f.r>2.2?'♫':'♪',f.x,f.y)}else{x.beginPath();x.arc(f.x,f.y,m==='disco'?f.r+.6:f.r,0,6.2832);x.fill()}}
     x.globalAlpha=1;raf=requestAnimationFrame(tick)}
   const go=()=>{if(!raf&&!U.classList.contains('gone')&&!document.hidden)raf=requestAnimationFrame(tick)};
   addEventListener('resize',size);size();go();document.addEventListener('visibilitychange',go);
-  new MutationObserver(go).observe(U,{attributes:true,attributeFilter:['class']})})();
+  new MutationObserver(go).observe(U,{attributes:true,attributeFilter:['class']});
+  return{set(m,ms){mode=m;until=Date.now()+ms;go()},burst(){if(calm)return;for(const f of fl){f.u=3+Math.random()*7;f.y=Math.max(f.y,H*.35+Math.random()*H*.65)}go()}}})();
+
+/* ---------- easter eggs ---------- */
+(()=>{const seasonHat=()=>{const d=new Date(),m=d.getMonth(),day=d.getDate();return m===11&&day>=24&&day<=26?'santa':(m===11&&day===31)||(m===0&&day===1)?'party':'beanie'};
+  const homeBop=(mood)=>{$('#homeBop').innerHTML=bop('you',mood||'',seasonHat())};homeBop();
+  // 1. tap Bop five times
+  let taps=[],busy=false;$('#homeBop').addEventListener('click',()=>{const h=$('#homeBop');h.classList.remove('boing');void h.offsetWidth;h.classList.add('boing');
+    const now=Date.now();taps=taps.filter(t=>now-t<2500);taps.push(now);if(taps.length<5||busy)return;taps=[];busy=true;
+    homeBop('lol');h.classList.add('spin');SNOW.set('notes',7000);toast('Hehe, that tickles! ♪');
+    setTimeout(()=>{homeBop();h.classList.remove('spin');busy=false},2600)});
+  // 2. Konami code: disco snow
+  const K=['ArrowUp','ArrowUp','ArrowDown','ArrowDown','ArrowLeft','ArrowRight','ArrowLeft','ArrowRight','b','a'];let ki=0;
+  addEventListener('keydown',e=>{ki=e.key===K[ki]||e.key.toLowerCase()===K[ki]?ki+1:(e.key===K[0]?1:0);if(ki<K.length)return;ki=0;
+    SNOW.set('disco',10000);SNOW.burst();toast('Disco mode 🪩');if(!$('#home').hidden){homeBop('cool');$('#homeBop').innerHTML=bop('you','cool','party');setTimeout(()=>homeBop(),10000)}});
+  // 3. shake your phone: snow globe (works where motion events need no permission prompt, e.g. Android)
+  if('DeviceMotionEvent' in window){let last=0,prev=null;
+    addEventListener('devicemotion',e=>{const a=e.accelerationIncludingGravity;if(!a||a.x==null)return;if(prev){const d=Math.abs(a.x-prev.x)+Math.abs(a.y-prev.y)+Math.abs(a.z-prev.z);
+      if(d>28&&Date.now()-last>3000){last=Date.now();SNOW.burst();toast('Snow globe! ❄️')}}prev={x:a.x,y:a.y,z:a.z}})}
+  // 4. a little hello for anyone peeking at the code
+  try{console.log('%c  ( •ᴗ• )♪  hi! I\'m Bop.\n  Try tapping me 5 times, or the Konami code.\n  Made by @nesh3d','color:#1ed760;font:600 13px monospace')}catch(e){}
+  window.EGG={seasonHat}})();
 $('#plazaBtn').onclick=()=>{if(window.STW&&STW.spawned()){ui(false);return}$('#wMem').textContent=isExample?'This is an example, so nothing about you is saved.':'Your nickname, city and top artists are saved so twins can find you. You can delete them anytime.';openWorld()};
 $('#worldForm').onsubmit=e=>{e.preventDefault();const n=$('#wnick').value.trim().slice(0,16);if(!n){$('#wErr').textContent='Pick a nickname so twins know who you are.';return}if(!$('#wadult').checked){$('#wErr').textContent='Twin Plaza is for people 18 and over.';return}
   const city=$('#wcity').value.trim().slice(0,40);$('#shWorld').hidden=true;saveMe(n,city);if(window.STW)STW.spawn(n,city);ui(false);$('#plazaBtn').textContent='Back to Twin Plaza'};
@@ -692,6 +726,7 @@ const OUT = [['pine', -2.4, 2.5, 1.1], ['pine', -3, 8.5, 1.3], ['pine', -2.2, 14
   ['pine', N + 1.8, 3.5, 1.1], ['pine', N + 2.6, 11.5, 1.3], ['pine', 5, N + 2.2, 1.2], ['pine', 12.5, N + 2.8, 1.1], ['snowman', N + 1.7, N + 1.4, 1], ['lamp', N + 1.2, 7.8, 1], ['lamp', 8.6, N + 1.2, 1]];
 const hashI = (a, b) => (((a * 73856093) ^ (b * 19349663)) >>> 0);
 const PLANK = ['#b97f4e', '#b07548', '#c0875a', '#a96f43', '#b67b4b'];
+let blizzardUntil = 0, liveNow = 0;
 const snow = Array.from({ length: 240 }, (_, i) => ({ x: ((i * 7919) % 1000) / 1000, y: ((i * 104729) % 997) / 997, r: 0.8 + (i % 4) * 0.55, s: 18 + (i % 5) * 9, d: (i % 7) / 7 * 6.28 }));
 const flakes = Array.from({ length: 18 }, (_, i) => ({ u: ((i * 37) % 100) / 100, v: ((i * 61) % 100) / 100, s: 0.06 + (i % 4) * 0.025, r: 1 + (i % 3) * 0.5 }));
 
@@ -760,7 +795,7 @@ function npcThink(c, now) {
 const clean = (s, n) => String(s == null ? '' : s).replace(/[\u0000-\u001f\u007f]/g, '').trim().slice(0, n);
 function syncPeers(now) {
   if (!spawned) { for (const [k, c] of chars) if (c.live) chars.delete(k); $('#wcount').textContent = [...chars.values()].length + ' sample twins wandering'; return; }
-  const seen = new Set(); let liveTwins = 0;
+  const seen = new Set(); let liveTwins = 0; liveNow = 0;
   for (const p of peers) {
     if (p.isMe || p.kind !== 'viewer') continue; const pr = p.presence || {}; if (pr.w !== 1) continue;
     const a = Array.isArray(pr.a) ? pr.a.filter(x => typeof x === 'string').map(x => clean(x, 60)).slice(0, 5) : [];
@@ -774,6 +809,7 @@ function syncPeers(now) {
     const mt = +pr.mt || 0; if (pr.m && mt > (c.mt || 0)) { c.mt = mt; if (!muted.has(p.peer)) { const m = clean(pr.m, 100); say(c, m); addLog(c.name, m, false); } }
     const et = +pr.et || 0; if (pr.e && et > (c.etSeen || 0)) { c.etSeen = et; if (!muted.has(p.peer)) emote(c, clean(pr.e, 8)); }
   }
+  liveNow = liveTwins;
   for (const [k, c] of chars) if (c.live && !seen.has(k)) chars.delete(k);
   const n = [...chars.values()].filter(c => c.npc).length;
   $('#wcount').textContent = room ? `${liveTwins} twin${liveTwins === 1 ? '' : 's'} online · ${n} sample twins` : `${n} sample twins here`;
@@ -862,7 +898,7 @@ function drawOutside(o) {
 function drawSnow(now) {
   const A = iso(-0.45, N, -0.22), B = iso(N, N, -0.22), C = iso(N, -0.45, -0.22), D = iso(N, -0.45, WH), E = iso(-0.45, -0.45, WH), F = iso(-0.45, N, WH);
   ctx.save(); ctx.beginPath(); ctx.rect(0, 0, W, H); [E, D, C, B, A, F].forEach(([x, y], i) => i ? ctx.lineTo(x, y) : ctx.moveTo(x, y)); ctx.closePath(); ctx.clip('evenodd');
-  const t = reduce() ? 0 : now / 1000; ctx.fillStyle = '#fff'; const n = Math.min(snow.length, Math.round(W * H / 6500));
+  const bz = performance.now() < blizzardUntil, t = reduce() ? 0 : now / 1000 * (bz ? 2.4 : 1); ctx.fillStyle = '#fff'; const n = bz ? snow.length : Math.min(snow.length, Math.round(W * H / 6500));
   for (let i = 0; i < n; i++) { const f = snow[i], y = ((f.y * (H + 40) + t * f.s) % (H + 40)) - 20, x = ((f.x * W + Math.sin(t * 0.8 + f.d) * 14) % W + W) % W; ctx.globalAlpha = 0.55 + (f.r > 1.8 ? 0.35 : 0); ctx.beginPath(); ctx.arc(x, y, f.r * Math.max(1, Z), 0, 7); ctx.fill(); }
   ctx.globalAlpha = 1; ctx.restore();
 }
@@ -970,6 +1006,9 @@ function hideCard() { $('#wcard').hidden = true; }
 /* chat + emotes */
 $('#wchat').addEventListener('submit', e => { e.preventDefault(); const inp = $('#wmsg'); const m = clean(inp.value, 100); if (!m || !me) return; const now = performance.now(); if (now - lastMsg < 1500) return; lastMsg = now;
   say(me, m); addLog('You', m, true); send({ m, mt: Date.now() }); inp.value = '';
+  const lm = m.toLowerCase();
+  if (/let it snow/.test(lm)) { blizzardUntil = performance.now() + 12000; addLog('Twin Plaza', '❄️ Blizzard! Everyone, grab a cocoa', false); }
+  if (/\bdance\b|\/dance/.test(lm)) { emote(me, 'dance'); for (const c of chars.values()) if (c !== me && Math.hypot(c.x - me.x, c.y - me.y) < 7) setTimeout(() => emote(c, 'dance'), 200 + Math.random() * 800); }
   for (const c of chars.values()) if (c.npc && Math.hypot(c.x - me.x, c.y - me.y) < 4) setTimeout(() => emote(c, ['heart', 'wave', 'note'][Math.floor(Math.random() * 3)]), 500 + Math.random() * 900); });
 $('#wemo').onclick = () => { $('#wemos').hidden = !$('#wemos').hidden; };
 document.querySelectorAll('#wemos button').forEach(b => b.onclick = () => { if (!me) return; const e = b.dataset.e; emote(me, e); send({ e, et: Date.now() }); $('#wemos').hidden = true; });
@@ -1020,6 +1059,7 @@ function spawn(nick, city) {
   npcs(); $('#wgate').hidden = true; $('#wbar').hidden = false; $('#whint').hidden = false; $('#wtwins').hidden = false;
   send({ w: 1, n: nick, c: city || ST.myCity() || '', a: ST.artists().slice(0, 5), g: ST.genres().slice(0, 6), v: look, x: +me.x.toFixed(2), y: +me.y.toFixed(2) });
   addLog('Twin Plaza', 'You spawned in. Only your twins can see you here.', false);
+  setTimeout(() => { if (spawned && !liveNow) addLog('Twin Plaza', '⏳ No real twins online yet. Check back in 1 hour or tomorrow.', false); }, 6000);
   setTimeout(() => cv.focus({ preventScroll: true }), 50);
 }
 function leave() { if (!spawned) return; chars.delete('me'); me = null; spawned = false; send({ w: null, m: null, e: null }); $('#wbar').hidden = true; $('#whint').hidden = true; $('#wtwins').hidden = true; }
