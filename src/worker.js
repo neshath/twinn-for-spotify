@@ -15,6 +15,7 @@ const ROOMS = 40;          // plaza-0 … plaza-39
 const ROOM_MAX = 50;       // people per room
 const PER_ARTIST = 60;     // newest matches read per artist (keeps D1 reads small)
 const PER_GENRE = 30;      // newest matches read per genre
+const PER_SONG = 40;       // newest matches read per top song
 
 /* ---------- database schema (created on first use, no migrations needed) ---------- */
 const SCHEMA = [
@@ -28,7 +29,10 @@ const SCHEMA = [
 ];
 let schemaReady = null;
 function ensureSchema(db) {
-  if (!schemaReady) schemaReady = db.batch(SCHEMA.map((s) => db.prepare(s))).catch((e) => { schemaReady = null; throw e; });
+  if (!schemaReady) schemaReady = db.batch(SCHEMA.map((s) => db.prepare(s)))
+    // top songs were added later: add the column once (ignore "duplicate column" on later starts)
+    .then(() => db.prepare("ALTER TABLE listeners ADD COLUMN songs TEXT").run().catch(() => {}))
+    .catch((e) => { schemaReady = null; throw e; });
   return schemaReady;
 }
 
@@ -52,6 +56,7 @@ const count = async (db) => ((await db.prepare("SELECT n FROM stats WHERE name='
 const pub = (r) => ({
   id: r.id, nick: r.nick, city: r.city || "", updated_at: new Date(r.updated_at).toISOString(),
   artists: JSON.parse(r.artists || "[]"), genres: JSON.parse(r.genres || "[]"), look: JSON.parse(r.look || "{}"),
+  songs: JSON.parse(r.songs || "[]"),
 });
 
 /* ---------- API ---------- */
@@ -69,19 +74,21 @@ async function twins(req, env, b) {
   const db = env.DB; await ensureSchema(db);
   const ak = [...new Set(strs(b.keys, 10, 60).filter((k) => KEY.test(k)))].map((k) => "a:" + k);
   const gk = [...new Set(strs(b.genres, 6, 30).map(genreKey).filter((k) => KEY.test(k)))].map((k) => "g:" + k);
+  const sk = [...new Set(strs(b.songs, 10, 60).filter((k) => KEY.test(k)))].map((k) => "s:" + k);
   const exclude = typeof b.exclude === "string" ? b.exclude.toLowerCase() : "";
   const limit = Math.max(1, Math.min(40, b.limit | 0 || 20));
-  if (!ak.length && !gk.length) return json({ rows: [], n: await count(db) });
+  if (!ak.length && !gk.length && !sk.length) return json({ rows: [], n: await count(db) });
   const stmts = [
     ...ak.map((k) => db.prepare("SELECT id FROM listener_keys WHERE k=? ORDER BY t DESC LIMIT " + PER_ARTIST).bind(k)),
     ...gk.map((k) => db.prepare("SELECT id FROM listener_keys WHERE k=? ORDER BY t DESC LIMIT " + PER_GENRE).bind(k)),
+    ...sk.map((k) => db.prepare("SELECT id FROM listener_keys WHERE k=? ORDER BY t DESC LIMIT " + PER_SONG).bind(k)),
     db.prepare("SELECT n FROM stats WHERE name='listeners'"),
   ];
   const res = await db.batch(stmts);
   const score = new Map();
   res.forEach((r, i) => {
-    if (i >= ak.length + gk.length) return;
-    const w = i < ak.length ? 10 : 1; // shared artists count far more than shared genres
+    if (i >= ak.length + gk.length + sk.length) return;
+    const w = i < ak.length ? 10 : i < ak.length + gk.length ? 1 : 12; // a shared top song counts most, then artists, then genres
     for (const { id } of r.results || []) if (id !== exclude) score.set(id, (score.get(id) || 0) + w);
   });
   const n = ((res[res.length - 1].results || [])[0] || {}).n || 0;
@@ -98,11 +105,14 @@ async function save(req, env, b) {
   const nick = clean(b.nick, 16); if (!nick) return json({ error: "nickname needed" }, 400);
   const artists = strs(b.artists, 10, 60); if (artists.length < 1) return json({ error: "artists needed" }, 400);
   const genres = strs(b.genres, 6, 30);
+  const songs = (Array.isArray(b.songs) ? b.songs : []).filter((x) => x && typeof x.t === "string").slice(0, 10)
+    .map((x) => ({ t: clean(x.t, 80), a: clean(x.a, 60) })).filter((x) => x.t);
   let look = "{}"; try { look = JSON.stringify(b.look && typeof b.look === "object" ? b.look : {}); } catch {}
   if (look.length > 600) look = "{}";
   const keys = [
     ...new Set([...strs(b.artist_keys, 10, 60).filter((k) => KEY.test(k)).map((k) => "a:" + k),
-                ...genres.map(genreKey).filter((k) => KEY.test(k)).map((k) => "g:" + k)]),
+                ...genres.map(genreKey).filter((k) => KEY.test(k)).map((k) => "g:" + k),
+                ...strs(b.song_keys, 10, 60).filter((k) => KEY.test(k)).map((k) => "s:" + k)]),
   ];
   const hash = await sha256(w.sec);
   const old = await db.prepare("SELECT secret_hash, keys, updated_at FROM listeners WHERE id=?").bind(w.id).first();
@@ -114,10 +124,10 @@ async function save(req, env, b) {
     if (ok.length) stmts.push(db.prepare(`DELETE FROM listener_keys WHERE id=? AND t=? AND k IN (${ok.map(() => "?").join(",")})`).bind(w.id, old.updated_at, ...ok));
   }
   stmts.push(db.prepare(
-    `INSERT INTO listeners(id, secret_hash, nick, city, artists, genres, look, keys, updated_at) VALUES(?,?,?,?,?,?,?,?,?)
+    `INSERT INTO listeners(id, secret_hash, nick, city, artists, genres, look, keys, updated_at, songs) VALUES(?,?,?,?,?,?,?,?,?,?)
      ON CONFLICT(id) DO UPDATE SET nick=excluded.nick, city=excluded.city, artists=excluded.artists, genres=excluded.genres,
-       look=excluded.look, keys=excluded.keys, updated_at=excluded.updated_at`
-  ).bind(w.id, hash, nick, clean(b.city, 40) || null, JSON.stringify(artists), JSON.stringify(genres), look, JSON.stringify(keys), t));
+       look=excluded.look, keys=excluded.keys, updated_at=excluded.updated_at, songs=excluded.songs`
+  ).bind(w.id, hash, nick, clean(b.city, 40) || null, JSON.stringify(artists), JSON.stringify(genres), look, JSON.stringify(keys), t, JSON.stringify(songs)));
   if (keys.length) stmts.push(db.prepare(`INSERT OR IGNORE INTO listener_keys(k, t, id) VALUES ${keys.map(() => "(?,?,?)").join(",")}`).bind(...keys.flatMap((k) => [k, t, w.id])));
   if (!old) stmts.push(db.prepare("UPDATE stats SET n=n+1 WHERE name='listeners'"));
   await db.batch(stmts);

@@ -74,6 +74,8 @@ nav{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-
 .egglist li{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border-radius:14px;background:rgba(255,255,255,.07);font-size:14.5px;line-height:1.35}
 .egglist li b{display:block;font-weight:600}.egglist li span{color:var(--muted)}.egglist .ck{flex:none;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;border:2px solid rgba(255,255,255,.3);font-size:13px;font-weight:700}
 .egglist li.got{background:rgba(30,215,96,.14)}.egglist li.got .ck{background:var(--green);border-color:var(--green);color:#04140a}
+.hint{margin:12px 0 0;color:var(--muted);font-size:14px}.hint b{color:#fff;font-weight:600}
+.songsfound{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}.songsfound b{width:100%;font-size:14px}.songsfound .chip{font-size:13px}
 #snow{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:-1}
 button{font:inherit;cursor:pointer;border:0;min-height:44px;border-radius:999px;padding:0 22px;font-weight:600;color:var(--ink)}
 button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid #ffd27a;outline-offset:3px}
@@ -228,6 +230,7 @@ a.tip{display:inline-flex;align-items:center;min-height:56px;padding:0 22px;bord
       <h1>Find your <span class="hl">Spotify twin</span></h1>
       <button class="big" id="drop"><svg class="snowcap" viewBox="0 0 100 20" preserveAspectRatio="none" aria-hidden="true"><path d="M2 15C0 6 9 3 18 5c7-4 15-3 22 0 8-4 17-3 24 0 8-3 17-3 24 1 8 1 11 6 9 10-3 3-7 1-9-1-2 4-7 4-9 0-3 4-9 4-12 0-3 4-8 4-11 0-3 3-8 4-11 0-3 4-9 3-11-1-3 4-8 5-11 1-2 3-5 3-7 0z"/></svg><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4M6 10l6-6 6 6M4 20h16"/></svg>Drop your Wrapped</button>
       <input type="file" id="file" accept="image/*" multiple hidden>
+      <p class="hint">Best: your <b>Top artists</b> + <b>Top songs</b> screens</p>
       <div class="hooks"><span>🔒 No login</span><span>🌍 Worldwide</span><span>❄️ Live plaza</span></div>
       <div class="links"><button class="lk" id="demo">Try an example</button><span aria-hidden="true">·</span><button class="lk" id="typeBtn">Type my artists</button></div>
       <div class="welcome" id="welcome" hidden><span id="welTxt"></span><button class="gbtn" id="welGo" type="button">See my twins</button></div>
@@ -267,6 +270,7 @@ a.tip{display:inline-flex;align-items:center;min-height:56px;padding:0 22px;bord
 <div class="sheet" id="shType" hidden><form class="glass panel" id="typeForm">
   <div id="typeBop"></div><h3>Your top artists</h3><p class="err" id="typeMsg" style="color:var(--muted)">Most played first, separated by commas.</p>
   <textarea id="typeIn" rows="4" placeholder="Hyukoh, Prateek Kuhad, Beach House, Frank Ocean, Laufey" aria-label="Your top artists"></textarea>
+  <div class="songsfound" id="songsFound" hidden></div>
   <p class="err" id="typeErr" role="status"></p>
   <div class="row"><button class="big" type="submit">Find my twins</button><button class="gbtn" type="button" data-close>Cancel</button></div>
 </form></div>
@@ -430,7 +434,7 @@ S('Liam','Dublin','IE',53.35,-6.26,['Fontaines D.C.','CMAT','Hozier','Arctic Mon
 S('Kofi','Accra','GH',5.6,-0.19,['Black Sherif','King Promise','Asake','Burna Boy','Kendrick Lamar'],['afrobeats','hip hop']),
 S('Mei','Taipei','TW',25.03,121.57,['Sunset Rollercoaster','Hyukoh','Mac DeMarco','Beach House','Lana Del Rey'],['k-indie','dream pop','indie','psych rock'])];
 const MEGA=new Set(['taylor swift','bad bunny','the weeknd','drake','billie eilish','sabrina carpenter','kendrick lamar','ed sheeran','arijit singh','bts','sza','travis scott','ariana grande','coldplay','bruno mars','lady gaga','post malone','dua lipa','rihanna','kanye west','olivia rodrigo','arctic monkeys','lana del rey','frank ocean','tyler the creator','chappell roan','radiohead','daft punk','metallica','j balvin','karol g','burna boy','tame impala'].map(norm));
-let artists=[],genres=new Set(),ranked=[],cnt=new Map(),poolN=0,me=null;
+let artists=[],songs=[],genres=new Set(),ranked=[],cnt=new Map(),poolN=0,me=null;
 let sample=null,imgOK=false,db=null,uid=null,live=[],mine=null,here=0,loaded=false,seen=new Set(),fresh=new Map(),DOTS='',CITIES=null;
 
 /* ---------- background map ---------- */
@@ -501,7 +505,7 @@ function cfBackend(base,k){const K={id:k.id,sec:k.sec};
     const c0=conn.close;conn.close=()=>{conn.closed=true;c0()};x.onerror=()=>{}})}
   return{
     async hello(){return call('/hello')},
-    async twins(keys,gs,limit){return call('/twins',{keys,genres:gs,exclude:k.id,limit})},
+    async twins(keys,gs,limit,sk){return call('/twins',{keys,genres:gs,songs:sk||[],exclude:k.id,limit})},
     async save(row){await call('/me/save',row);return true},
     async forget(){await call('/me/forget');return true},
     room(){return makeRoom(open)}}}
@@ -516,7 +520,7 @@ function sbBackend(c,k){
   return{
     async hello(){const [cnt,me]=await Promise.all([c.from('listeners').select('id',{count:'estimated',head:true}),c.from('listeners').select('id,nick,city,artists,genres,updated_at').eq('id',k.id).maybeSingle()]);return{n:cnt&&cnt.count,me:me&&me.data}},
     async twins(keys,gs,limit){const r=await c.rpc('find_twins',{p_keys:keys,p_genres:gs,p_exclude:k.id,p_limit:limit});const cnt=await c.from('listeners').select('id',{count:'estimated',head:true});return{rows:r.data||[],n:cnt&&cnt.count}},
-    async save(row){const r=await c.from('listeners').upsert({id:k.id,...row,updated_at:new Date().toISOString()},{onConflict:'id'});return !r.error},
+    async save(row){const{songs:_s,song_keys:_k,...rest}=row;const r=await c.from('listeners').upsert({id:k.id,...rest,updated_at:new Date().toISOString()},{onConflict:'id'});return !r.error},
     async forget(){const r=await c.from('listeners').delete().eq('id',k.id);return !r.error},
     room(){return makeRoom(open)}}}
 const beReady=(async()=>{if(window.claude&&window.claude.use)return null;
@@ -524,13 +528,13 @@ const beReady=(async()=>{if(window.claude&&window.claude.use)return null;
     if(CFG.supabaseUrl&&CFG.supabaseAnonKey){if(!window.supabase)await new Promise((res,rej)=>{const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js';s.onload=res;s.onerror=rej;document.head.appendChild(s)});
       const k=deviceKeys();myId=k.id;be=sbBackend(window.supabase.createClient(CFG.supabaseUrl,CFG.supabaseAnonKey,{global:{headers:{'x-twin-secret':k.sec}},auth:{persistSession:false,autoRefreshToken:false}}),k);return be}}
   catch(e){console.warn('Twinn for Spotify: global memory not reachable, running solo.',e);be=null}return null})();
-const toP=r=>({id:'u-'+r.id,live:true,n:String(r.nick||'Twin').slice(0,16),c:String(r.city||'').slice(0,40),k:'',lat:0,lng:0,a:strs(r.artists,10,60),g:strs(r.genres,6,30).filter(g=>GENRES.includes(g)),h:'',ts:Date.parse(r.updated_at)||0});
+const toP=r=>({id:'u-'+r.id,live:true,n:String(r.nick||'Twin').slice(0,16),c:String(r.city||'').slice(0,40),k:'',lat:0,lng:0,a:strs(r.artists,10,60),g:strs(r.genres,6,30).filter(g=>GENRES.includes(g)),s:(Array.isArray(r.songs)?r.songs:[]).filter(x=>x&&typeof x.t==='string').slice(0,10).map(x=>({t:x.t.slice(0,80),a:typeof x.a==='string'?x.a.slice(0,60):''})),h:'',ts:Date.parse(r.updated_at)||0});
 const setCount=n=>{if(typeof n==='number'){totalListeners=n;memPill()}};
 async function refreshPool(){const b=await beReady;if(!b||!artists.length)return;try{
-  const r=await withTimeout(b.twins(artists.map(norm).filter(Boolean).slice(0,10),[...genres].slice(0,6),20),6000);
+  const r=await withTimeout(b.twins(artists.map(norm).filter(Boolean).slice(0,10),[...genres].slice(0,6),20,songs.map(x=>norm(x.t)).filter(Boolean).slice(0,10)),6000);
   if(r&&Array.isArray(r.rows)){live=r.rows.filter(x=>x.id!==myId).map(toP);setCount(r.n)}}catch(e){}}
 function memPill(){if(!be)return;const n=Math.max(totalListeners,myRow?1:0);$('#count').textContent=(n?`${n.toLocaleString()} ${n===1?'listener has':'listeners have'} joined`:'Be the first to join')+(here>1?` · ${here} in your plaza room`:'')}
-async function saveMe(nick,city){if(isExample)return;const b=await beReady;if(!b||!myId)return;const row={nick,city:city||null,artists:artists.slice(0,10),genres:[...genres].slice(0,6),look:window.ST?ST.myLook():{},artist_keys:artists.map(norm).filter(Boolean).slice(0,10)};
+async function saveMe(nick,city){if(isExample)return;const b=await beReady;if(!b||!myId)return;const row={nick,city:city||null,artists:artists.slice(0,10),genres:[...genres].slice(0,6),look:window.ST?ST.myLook():{},artist_keys:artists.map(norm).filter(Boolean).slice(0,10),songs:songs.slice(0,10),song_keys:songs.map(x=>norm(x.t)).filter(Boolean).slice(0,10)};
   try{if(await b.save(row)){myRow=row;$('#forget').hidden=false;$('#waitNote').textContent='✓ You\'re saved. New twins join all the time, so check back in 1 hour or tomorrow.';totalListeners=Math.max(totalListeners,1);memPill()}}catch(e){console.warn('save failed',e)}}
 beReady.then(async b=>{if(!b)return;$('#wMem').hidden=false;memPill();try{const h=await withTimeout(b.hello(),6000);if(!h||h.timeout)return;setCount(h.n);const d=h.me;
   if(d&&Array.isArray(d.artists)&&d.artists.length>=3){myRow=d;$('#forget').hidden=false;$('#wnick').value=d.nick||'';$('#wcity').value=d.city||'';$('#welTxt').textContent='Welcome back, '+String(d.nick||'twin').slice(0,16)+'!';$('#welcome').hidden=false}}catch(e){}});
@@ -557,34 +561,54 @@ document.addEventListener('paste',e=>{if(!$('#home').hidden){const f=[...(e.clip
 $('#typeBtn').onclick=()=>{$('#typeErr').textContent='';openSheet('#shType')};
 $('#demo').onclick=()=>run(async()=>({a:['Hyukoh','Prateek Kuhad','Beach House','Frank Ocean','Mac DeMarco','Laufey'],g:['k-indie','dream pop','hindi indie','r&b','indie']}),'Playing an example Wrapped…',true);
 $('#typeForm').onsubmit=e=>{e.preventDefault();const sn=new Set();const a=$('#typeIn').value.split(/[,\n]/).map(x=>x.trim().slice(0,60)).filter(x=>{const k=norm(x);if(!k||sn.has(k))return false;sn.add(k);return true}).slice(0,10);
-  if(a.length<3){$('#typeErr').textContent='Add at least 3 artists so Bop has something to go on.';return}$('#shType').hidden=true;run(async()=>({a,g:[]}),'Listening to your artists…')};
+  if(a.length<3){$('#typeErr').textContent='Add at least 3 artists so Bop has something to go on.';return}$('#shType').hidden=true;const sg=pendingSongs;pendingSongs=[];run(async()=>({a,g:[],s:sg}),'Listening to your artists…')};
+$('#typeBtn').addEventListener('click',()=>{pendingSongs=[];showSongs()});
 async function shrink(f){const b=await createImageBitmap(f);const k=Math.min(1,1600/Math.max(b.width,b.height));const c=document.createElement('canvas');c.width=Math.round(b.width*k);c.height=Math.round(b.height*k);c.getContext('2d').drawImage(b,0,0,c.width,c.height);return new Promise(r=>c.toBlob(r,'image/jpeg',.85))}
 const PROMPT=`You are reading screenshots of a year-end music recap (Spotify Wrapped, Apple Music Replay, YouTube Music Recap or similar).
-Return ONLY a JSON object: {"readable": true|false, "artists": [up to 10 artist names in the rank order shown], "genres": [3 to 6 tags]}.
+Return ONLY a JSON object: {"readable": true|false, "artists": [up to 10 artist names in the rank order shown], "songs": [up to 10 {"title": "...", "artist": "..."} from a top songs list, if shown], "genres": [3 to 6 tags]}.
+Use the "Your top artists" and "Your top songs" lists. Ignore other cards such as age, star sign, city, minutes or "audio twin".
 Copy artist names exactly as shown; merge repeated lists across screenshots without duplicates. Choose "genres" ONLY from this list, using genres visible in the images and what you know about the artists: ${GENRES.join(', ')}.
 If the images are not a music recap, return {"readable": false, "artists": [], "genres": []}.`;
 /* free on-device reader (used when Claude isn't available, e.g. self-hosted) */
-let tessP=null;
+let tessP=null,pendingSongs=[];
+function showSongs(){const b=$('#songsFound');b.hidden=!pendingSongs.length;b.innerHTML=pendingSongs.length?`<b>🎵 Top songs found</b>${pendingSongs.map(x=>`<span class="chip">${esc(x.t)}${x.a?' · '+esc(x.a):''}</span>`).join('')}`:''}
 function loadTess(){if(window.Tesseract)return Promise.resolve(window.Tesseract);if(!tessP)tessP=new Promise((res,rej)=>{const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js';s.onload=()=>window.Tesseract?res(window.Tesseract):rej(new Error('ocr'));s.onerror=()=>{tessP=null;rej(new Error('ocr'))};document.head.appendChild(s)});return tessP}
 const SKIP=/^(top|artists?|songs?|minutes?|listened|wrapped|spotify|apple music|replay|youtube|music|your|you|my|the|and|of|in|this year|\d{4}|top genre|genres?|share|story|listening|age|day|days|hours?|more)$/i;
-function parseOCR(text){const lines=text.split(/\n+/).map(l=>l.replace(/[|_~•·“”"]/g,' ').replace(/\s+/g,' ').trim()).filter(Boolean);const out=[],seen=new Set();
-  const add=n=>{n=n.replace(/^[^A-Za-z0-9À-￿$]+|[^A-Za-z0-9À-￿$.!)']+$/g,'').trim();const k=norm(n);if(n.length<2||n.length>40||SKIP.test(n)||/\b(top (artists?|songs?|genres?)|minutes|wrapped|spotify|listened|replay)\b/i.test(n)||/^\d+$/.test(n)||seen.has(k))return;seen.add(k);out.push(n)};
-  for(const l of lines){const m=l.match(/^#?\s*(10|[1-9])\s*[\.\):\-]?\s+(.{2,})$/);if(m)add(m[2])}
-  if(out.length<3)for(const l of lines){if(/[a-z]/i.test(l)&&l.split(' ').length<=4)add(l);if(out.length>=6)break}
-  return out.slice(0,10)}
-async function ocrImages(f){const T=await loadTess();let text='';for(const file of f.slice(0,4)){const r=await T.recognize(file,'eng');text+='\n'+(r&&r.data&&r.data.text||'')}return parseOCR(text)}
+/* Reads the "Your top artists" and "Your top songs" cards. Other Wrapped cards (age, star sign, city…) are ignored. */
+const NUMBERED=/^#?\s*(10|[1-9])\s*[\.\):\-]?\s+(.{2,})$/;
+const JUNK=/\b(age|star ?sign|zodiac|aries|taurus|gemini|leo|virgo|libra|scorpio|sagittarius|capricorn|aquarius|pisces|morning|afternoon|evening|january|february|march|april|june|july|august|september|october|november|december|audio twin|twin ?is|close to|minutes?|hours?|listened|listening|streams?|top genres?|genres?|wrapped|spotify|replay|share|next|personality|your)\b|\d{1,2}:\d{2}|^\d+\s*=|\b(19|20)\d\d\b/i;
+function cleanName(n){n=String(n).replace(/[|_~•“”"]/g,' ').replace(/\s+/g,' ').replace(/^[^A-Za-z0-9À-￿$]+|[^A-Za-z0-9À-￿$.!)'?]+$/g,'').trim();
+  if(!/^(jay z|lil b|kid a)$/i.test(n))n=n.replace(/\s+[A-Za-z]$/,'').trim(); // stray letter from a photo edge: "Pritam r"
+  return n}
+const okArtist=n=>n.length>=2&&n.length<=40&&!JUNK.test(n)&&!SKIP.test(n)&&/[A-Za-zÀ-￿]/.test(n)&&!/^\d+$/.test(n);
+function parseOne(text){const L=text.split(/\n+/).map(l=>l.replace(/\s+/g,' ').trim()).filter(Boolean);
+  const songsCard=/top (songs|tracks)/i.test(text),artistsCard=/top artists/i.test(text);const a=[],sg=[];
+  const items=[];L.forEach((l,i)=>{const m=l.match(NUMBERED);if(m)items.push({t:m[2],i})});
+  if(songsCard&&items.length){for(const it of items){let t=cleanName(it.t),ar='';const sp=t.split(/\s+(?:-|–|—|·|by)\s+/i);if(sp.length>1){t=sp[0].trim();ar=cleanName(sp.slice(1).join(' '))}
+      else{const nx=L[it.i+1];if(nx&&!NUMBERED.test(nx)&&!/top (songs|tracks)/i.test(nx))ar=cleanName(nx.split(/,| & | feat\.? /i)[0])}
+      if(t.length>=1&&t.length<=80&&!/\d{1,2}:\d{2}/.test(t))sg.push({t,a:okArtist(ar)?ar:''})}}
+  else if(items.length>=2&&(artistsCard||!songsCard)){for(const it of items){const n=cleanName(it.t);if(okArtist(n))a.push(n)}}
+  else if(artistsCard){const h=L.findIndex(l=>/top artists/i.test(l));for(const l of L.slice(h+1)){const n=cleanName(l);if(okArtist(n)&&n.split(' ').length<=4)a.push(n);if(a.length>=5)break}}
+  return{a,s:sg,kind:songsCard?'songs':artistsCard||a.length?'artists':'other'}}
+function mergeReads(reads){const a=[],s=[],sa=new Set(),ss=new Set();
+  for(const r of reads.filter(r=>r.kind==='artists'))for(const n of r.a){const k=norm(n);if(k&&!sa.has(k)){sa.add(k);a.push(n)}}
+  for(const r of reads)for(const x of r.s){const k=norm(x.t);if(k&&!ss.has(k)){ss.add(k);s.push(x)}if(x.a){const k2=norm(x.a);if(k2&&!sa.has(k2)){sa.add(k2);a.push(x.a)}}}
+  return{a:a.slice(0,10),s:s.slice(0,10),other:reads.filter(r=>r.kind==='other').length}}
+function parseOCR(text){return mergeReads([parseOne(text)]).a}
+async function ocrImages(f){const T=await loadTess();const reads=[];for(const file of f.slice(0,4)){const r=await T.recognize(file,'eng');reads.push(parseOne(r&&r.data&&r.data.text||''))}return mergeReads(reads)}
 function fromImages(f){if(!(sample&&imgOK)){show('load');$('#loadBop').innerHTML=bop('you','listen');$('#msg').textContent='Bop is reading your Wrapped…';$('#found').innerHTML='';
-    ocrImages(f).then(a=>{show('home');$('#typeIn').value=a.join(', ');$('#typeMsg').textContent=a.length?'Bop read these. Fix anything that looks off, most played first.':"Bop couldn't read that one. Type your top artists, most played first.";$('#typeErr').textContent='';openSheet('#shType')})
-      .catch(()=>{show('home');$('#typeMsg').textContent="Bop couldn't read that screenshot here. Type your top artists, most played first.";openSheet('#shType')});return}
+    ocrImages(f).then(r=>{show('home');pendingSongs=r.s;$('#typeIn').value=r.a.join(', ');showSongs();
+      $('#typeMsg').textContent=r.a.length>=3?'Bop read these. Fix anything that looks off, most played first.':r.a.length||r.s.length?'Bop found a few. Add more top artists, most played first.':"That isn't your Top artists screen. Upload the \"Your top artists\" card (and \"Your top songs\"), or type them here.";$('#typeErr').textContent='';openSheet('#shType')})
+      .catch(()=>{show('home');pendingSongs=[];showSongs();$('#typeMsg').textContent="Bop couldn't read that screenshot here. Type your top artists, most played first.";openSheet('#shType')});return}
   run(async()=>{const blobs=await Promise.all(f.slice(0,4).map(shrink));let v;
     try{v=await sample.json(PROMPT,{images:blobs,modelTier:'default'})}catch(e){if(e&&e.code)throw e;const r=await sample(PROMPT,{images:blobs});const m=(r.text||'').match(/\{[\s\S]*\}/);v=m?JSON.parse(m[0]):null}
-    if(!v||!v.readable)throw{code:'unreadable'};return{a:strs(v.artists,10,60),g:strs(v.genres,6,30).map(g=>g.toLowerCase())}},'Reading your Wrapped…')}
+    if(!v||!v.readable)throw{code:'unreadable'};return{a:strs(v.artists,10,60),g:strs(v.genres,6,30).map(g=>g.toLowerCase()),s:(Array.isArray(v.songs)?v.songs:[]).filter(x=>x&&typeof x.title==='string').slice(0,10).map(x=>({t:String(x.title).slice(0,80),a:typeof x.artist==='string'?x.artist.slice(0,60):''}))}},'Reading your Wrapped…')}
 
 /* ---------- loading -> results ---------- */
 async function run(get,first,ex){isExample=!!ex;show('load');$('#loadBop').innerHTML=bop('you','listen');$('#msg').textContent=first;$('#found').innerHTML='';$('#homeErr').textContent='';
   const t0=Date.now();let r;
   try{r=await get()}catch(e){show('home');$('#homeErr').textContent=e&&e.code==='rate_limited'?'Bop needs a breather. Try again in a minute.':e&&e.code==='unreadable'?"Bop couldn't spot a top-artists list. Try the screen that lists your top artists.":"Something went wrong reading that. Try again or type your artists.";return}
-  const sn=new Set();artists=(r.a||[]).filter(a=>{const k=norm(a);if(!k||sn.has(k))return false;sn.add(k);return true});genres=new Set((r.g||[]).filter(g=>GENRES.includes(g)));
+  const sn=new Set();artists=(r.a||[]).filter(a=>{const k=norm(a);if(!k||sn.has(k))return false;sn.add(k);return true});songs=(r.s||[]).filter(x=>x&&norm(x.t)).slice(0,10);genres=new Set((r.g||[]).filter(g=>GENRES.includes(g)));
   if(artists.length<1){show('home');$('#homeErr').textContent="Bop couldn't find any artists there. Try another screenshot.";return}
   await sleep(Math.max(0,900-(Date.now()-t0)));$('#msg').textContent='Ooh, nice taste!';
   for(const a of artists.slice(0,6)){const c=document.createElement('span');c.className='chip';c.textContent=a;$('#found').appendChild(c);await sleep(170)}
@@ -597,13 +621,14 @@ const both=s=>s.length===1?s[0]:s.slice(0,-1).join(', ')+' and '+s[s.length-1];
 function match(){const pool=[...SAMPLES,...live.filter(p=>p.id!==uid)];poolN=pool.length;cnt=new Map();pool.forEach(p=>new Set(p.a.map(norm)).forEach(k=>cnt.set(k,(cnt.get(k)||0)+1)));
   const rar=k=>MEGA.has(k)?.35:(cnt.get(k)||0)<=1?1:cnt.get(k)===2?.8:.6;const um=new Map(artists.map((x,i)=>[norm(x),i]));
   ranked=pool.map(p=>{let raw=0;const shared=[];p.a.forEach((x,j)=>{const k=norm(x);if(um.has(k)){const r=rar(k);raw+=r*Math.sqrt(rankW(um.get(k))*rankW(j));shared.push({name:x,k,r})}});
+    const ms=new Set(songs.map(x=>norm(x.t))),ss=(p.s||[]).filter(x=>ms.has(norm(x.t))).map(x=>x.t);raw+=.6*ss.length;
     const as=Math.min(1,raw/1.8),sg=p.g.filter(g=>genres.has(g)),gs=genres.size&&p.g.length?sg.length/Math.min(genres.size,p.g.length):0,f=genres.size?.7*as+.3*gs:as;
-    return{p,pct:Math.min(99,Math.round(100*(1-Math.pow(1-f,1.6)))),shared,sg}}).sort((a,b)=>b.pct-a.pct||b.p.live-a.p.live)}
+    return{p,pct:Math.min(99,Math.round(100*(1-Math.pow(1-f,1.6)))),shared,sg,ss}}).sort((a,b)=>b.pct-a.pct||b.p.live-a.p.live)}
 function render(){const t=ranked[0],p=t.p,sa=t.shared.map(s=>s.name);
   const rare=t.shared.filter(s=>s.r>=.8).sort((a,b)=>b.r-a.r)[0];
   $('#top').innerHTML=`${bopOf(p,0)}<div class="who">${esc(p.n)}<span class="tag${p.live?' on':''}">${p.live?'Real · '+esc(ago(p.ts)):'Sample'}</span></div><div class="where">${esc([p.c,p.k?cn(p.k):''].filter(Boolean).join(', ')||'Somewhere on Earth')}</div>
     <div class="pct">${t.pct}%</div>
-    <div class="chips">${sa.length?sa.map(x=>`<span class="chip">♥ ${esc(x)}</span>`).join(''):t.sg.length?t.sg.map(x=>`<span class="chip">${esc(x)}</span>`).join(''):'<span class="chip">Opposites attract</span>'}</div>`;
+    <div class="chips">${sa.length||(t.ss||[]).length?sa.map(x=>`<span class="chip">♥ ${esc(x)}</span>`).join('')+(t.ss||[]).slice(0,3).map(x=>`<span class="chip">♪ ${esc(x)}</span>`).join(''):t.sg.length?t.sg.map(x=>`<span class="chip">${esc(x)}</span>`).join(''):'<span class="chip">Opposites attract</span>'}</div>`;
   $('#grid').innerHTML=ranked.slice(1,7).map((m,i)=>`<div class="glass mini">${bopOf(m.p,i+1)}<div class="mt"><b>${m.p.live?'<i class="dot" title="Real listener"></i>':''}${esc(m.p.n)}${m.p.c?' · '+esc(m.p.c):''}</b><div class="s">${esc((m.shared.length?m.shared.slice(0,3).map(s=>s.name):m.sg.slice(0,2)).join(', ')||'Different vibe')}</div></div><span class="p">${m.pct}%</span></div>`).join('');
   $('#pinBtn').hidden=true;
   if(t.pct>=95&&!isExample){$('#top').insertAdjacentHTML('beforeend','<div class="soul">✨ Soulmate unlocked</div>');SNOW.set('disco',6000);SNOW.burst();eggFound('soul')}
