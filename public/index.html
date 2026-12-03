@@ -243,9 +243,9 @@ a.tip{display:inline-flex;align-items:center;min-height:56px;padding:0 22px;bord
 
 <div class="sheet" id="shShare" hidden><div class="glass panel" style="text-align:center">
   <h3>Share your twin</h3><img class="cardimg" id="cardImg" alt="Your shareable music twin card">
-  <p class="fine">Long-press or right-click the card to save it for your story.</p>
+  <p class="fine">Long-press the card to save it for your story.</p>
   <textarea id="shareTxt" rows="3" readonly aria-label="Share text" style="margin-top:12px"></textarea>
-  <div class="row" style="justify-content:center"><button class="big" id="copy" type="button">Copy text</button><button class="gbtn" type="button" data-close>Close</button></div>
+  <div class="row" style="justify-content:center"><button class="big" id="nshare" type="button" hidden>Share</button><button class="big" id="copy" type="button">Copy text + link</button><button class="gbtn" type="button" data-close>Close</button></div>
 </div></div>
 
 <div class="sheet" id="shPin" hidden><form class="glass panel" id="pinForm" autocomplete="off">
@@ -552,14 +552,20 @@ function render(){const t=ranked[0],p=t.p,sa=t.shared.map(s=>s.name);
     <div class="chips">${sa.length?sa.map(x=>`<span class="chip">♥ ${esc(x)}</span>`).join(''):t.sg.length?t.sg.map(x=>`<span class="chip">${esc(x)}</span>`).join(''):'<span class="chip">Opposites attract</span>'}</div>`;
   $('#grid').innerHTML=ranked.slice(1,7).map((m,i)=>`<div class="glass mini">${bopOf(m.p,i+1)}<div class="mt"><b>${m.p.live?'<i class="dot" title="Real listener"></i>':''}${esc(m.p.n)}${m.p.c?' · '+esc(m.p.c):''}</b><div class="s">${esc((m.shared.length?m.shared.slice(0,3).map(s=>s.name):m.sg.slice(0,2)).join(', ')||'Different vibe')}</div></div><span class="p">${m.pct}%</span></div>`).join('');
   $('#pinBtn').hidden=true;
-  $('#shareTxt').value=`My music twin is ${p.n} in ${p.c}: ${t.pct}% match.`+(sa.length?` We both love ${both(sa.slice(0,3))}.`:'')+' Who is yours? Made by @nesh3d';
+  shareBase=`My music twin is ${p.n}${p.c?' in '+p.c:''}: ${t.pct}% match 💚`+(sa.length?` We both love ${both(sa.slice(0,3))}.`:'')+' Find yours:';
+  $('#shareTxt').value=shareBase+' '+SHARE_URL;
   show('res');card(t);if(window.STW)STW.refresh()}
 $('#again').onclick=()=>{show('home');$('#homeErr').textContent=''};
 $('#shareBtn').onclick=()=>openSheet('#shShare');
-$('#copy').onclick=async()=>{const ta=$('#shareTxt');try{await navigator.clipboard.writeText(ta.value);$('#copy').textContent='Copied!'}catch(e){ta.focus();ta.select();$('#copy').textContent='Press Ctrl/Cmd+C'}setTimeout(()=>$('#copy').textContent='Copy text',2000)};
+if(navigator.share){$('#nshare').hidden=false;$('#copy').className='gbtn'}
+$('#nshare').onclick=async()=>{const full=$('#shareTxt').value;
+  try{if(cardBlob&&navigator.canShare){const f=new File([cardBlob],'my-music-twin.png',{type:'image/png'});if(navigator.canShare({files:[f]})){await navigator.share({files:[f],text:full,title:'Twinn for Spotify'});return}}
+    await navigator.share({title:'Twinn for Spotify',text:shareBase,url:SHARE_URL})}catch(e){}};
+$('#copy').onclick=async()=>{const ta=$('#shareTxt');try{await navigator.clipboard.writeText(ta.value);$('#copy').textContent='Copied!'}catch(e){ta.focus();ta.select();$('#copy').textContent='Press Ctrl/Cmd+C'}setTimeout(()=>$('#copy').textContent='Copy text + link',2000)};
 
 /* ---------- share card ---------- */
 let cardUrl=null;
+const SHARE_URL='https://twinn.pages.dev';let shareBase='',cardBlob=null;
 async function card(t){try{await Promise.all([document.fonts.load('700 120px Fredoka'),document.fonts.load('600 60px Fredoka')])}catch(e){}
   const c=document.createElement('canvas');c.width=1080;c.height=1920;const x=c.getContext('2d');x.fillStyle='#0a0a10';x.fillRect(0,0,1080,1920);
   [[150,260,620,'rgba(30,215,96,.5)'],[980,900,560,'rgba(61,90,254,.5)'],[420,1780,520,'rgba(255,181,71,.35)']].forEach(([cx,cy,r,col])=>{const g=x.createRadialGradient(cx,cy,0,cx,cy,r);g.addColorStop(0,col);g.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=g;x.fillRect(0,0,1080,1920)});
@@ -571,8 +577,9 @@ async function card(t){try{await Promise.all([document.fonts.load('700 120px Fre
   x.fillStyle='#fff';x.font='600 70px Fredoka, sans-serif';x.fillText((t.p.n+' in '+t.p.c).slice(0,24),540,1350);
   x.fillStyle='rgba(255,255,255,.72)';x.font='400 44px Inter, sans-serif';const sa=t.shared.map(s=>s.name);const line=sa.length?'We both love '+both(sa.slice(0,3)):'Opposites attract';
   let y=1450,cur='';const lines=[];for(const w of line.split(' ')){if(x.measureText(cur+w).width>800){lines.push(cur.trim());cur=''}cur+=w+' '}lines.push(cur.trim());lines.slice(0,3).forEach((l,i)=>x.fillText(l,540,y+i*60));
-  x.fillStyle='#fff';x.font='700 52px Fredoka, sans-serif';x.fillText('Twinn for Spotify · who is yours?',540,1820);
-  c.toBlob(bl=>{if(!bl)return;if(cardUrl)URL.revokeObjectURL(cardUrl);cardUrl=URL.createObjectURL(bl);$('#cardImg').src=cardUrl},'image/png')}
+  x.fillStyle='#fff';x.font='600 46px Fredoka, sans-serif';x.fillText('Who is your twin?',540,1785);
+  const g2=x.createLinearGradient(330,0,750,0);g2.addColorStop(0,'#1ed760');g2.addColorStop(1,'#b8ffd2');x.fillStyle=g2;x.font='700 62px Fredoka, sans-serif';x.fillText(SHARE_URL.replace(/^https?:\/\//,''),540,1862);
+  c.toBlob(bl=>{if(!bl)return;cardBlob=bl;if(cardUrl)URL.revokeObjectURL(cardUrl);cardUrl=URL.createObjectURL(bl);$('#cardImg').src=cardUrl},'image/png')}
 
 /* ---------- photo booth (in-app only, no camera) ---------- */
 const svgImg=s=>new Promise(res=>{const im=new Image();im.onload=()=>res(im);im.onerror=()=>res(null);im.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(s.replace('<svg ','<svg xmlns="http://www.w3.org/2000/svg" width="400" height="414" '))});
