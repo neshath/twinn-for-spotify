@@ -52,6 +52,21 @@ nav{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-
 @keyframes boing{40%{transform:scale(1.08,.92)}70%{transform:scale(.96,1.05)}}@keyframes eggspin{0%{transform:rotate(0) translateY(0)}40%{transform:rotate(200deg) translateY(-30px)}100%{transform:rotate(360deg) translateY(0)}}
 .soul{display:inline-block;margin-top:12px;padding:6px 14px;border-radius:999px;font-weight:700;background:linear-gradient(90deg,rgba(30,215,96,.3),rgba(255,92,138,.3),rgba(124,149,255,.3));border:1px solid rgba(255,255,255,.3)}
 .wait{margin:18px 0 0;padding:12px 16px;border-radius:18px;background:rgba(30,215,96,.12);border:1px solid rgba(30,215,96,.35);font-size:14.5px;line-height:1.45}
+.gbox{position:fixed;inset:0;z-index:25;display:grid;place-items:center;padding:12px;background:rgba(6,6,10,.5);-webkit-backdrop-filter:blur(5px);backdrop-filter:blur(5px)}
+.gpanel{width:min(440px,100%);padding:16px;max-height:calc(100vh - 24px);overflow:auto}
+.ghead{display:flex;align-items:center;justify-content:space-between;gap:10px}.ghead b{font:600 24px Fredoka,sans-serif}.ghead .gbtn{min-height:40px}
+.gseats{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
+.gseat{display:inline-flex;align-items:center;gap:6px;padding:5px 10px;border-radius:999px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.16);font-size:13.5px;font-weight:600}
+.gseat i{width:10px;height:10px;border-radius:50%;display:inline-block}.gseat.on{border-color:#fff;background:rgba(255,255,255,.22)}.gseat.empty{opacity:.55;font-weight:500}
+#gcv{width:100%;aspect-ratio:1;display:block;border-radius:16px;touch-action:manipulation;cursor:pointer}
+.gfoot{display:flex;align-items:center;gap:12px;margin-top:12px;min-height:52px}.gfoot p{margin:0;font-weight:600;line-height:1.35}
+.gdie{font-size:50px;line-height:1;flex:none}.gdie.roll{animation:dshake .45s}
+@keyframes dshake{25%{transform:rotate(-14deg)}75%{transform:rotate(14deg)}}
+.gacts{display:flex;gap:10px;justify-content:center}.gacts .big{margin-top:8px;min-height:52px;font-size:18px}
+.gtab{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 10px 10px 14px;border-radius:16px;background:rgba(255,255,255,.08);margin-top:8px}.gtab .big{margin:0;min-height:40px;padding:0 18px;font-size:16px}
+.gnew{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px}.gnew .big{margin:0;min-height:54px;font-size:17px;padding:0 12px;justify-content:center}
+.gsec{background:linear-gradient(180deg,#8ea2ff,#5b74ff);color:#fff;box-shadow:0 10px 26px rgba(91,116,255,.35)}
+.isave{display:inline-flex;align-items:center;gap:8px}
 #snow{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:-1}
 button{font:inherit;cursor:pointer;border:0;min-height:44px;border-radius:999px;padding:0 22px;font-weight:600;color:var(--ink)}
 button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid #ffd27a;outline-offset:3px}
@@ -186,7 +201,7 @@ a.tip{display:inline-flex;align-items:center;min-height:56px;padding:0 22px;bord
 <div class="bg" aria-hidden="true" hidden><div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div><svg id="mapSvg"></svg></div>
 <div class="world" id="world">
       <canvas id="wcv" tabindex="0" aria-label="Twin Plaza, an isometric plaza. Tap the floor to walk, or use the arrow keys."></canvas>
-      <div class="whud"><span class="wpill"><span class="live"></span>Twin Plaza · <span id="wcount">sample twins here</span></span><span class="wright"><span class="whint" id="whint" hidden>Tap the floor to walk · tap a twin to wave</span><button class="wtwins" id="wtwins" type="button" hidden>My twins</button></span></div>
+      <div class="whud"><span class="wpill"><span class="live"></span>Twin Plaza · <span id="wcount">sample twins here</span></span><span class="wright"><span class="whint" id="whint" hidden>Tap the floor to walk · tap a twin to wave</span><button class="wtwins" id="wgames" type="button" hidden>🎲 Games</button><button class="wtwins" id="wtwins" type="button" hidden>My twins</button></span></div>
       <div class="wlog" id="wlog" hidden aria-live="polite"></div>
       <div class="wcard glass" id="wcard" hidden></div>
       <div class="wgate" id="wgate" hidden><div class="glass panel" style="text-align:center;width:min(400px,100%)"><h3>Step into Twin Plaza</h3><p class="fine" style="margin-top:8px">Walk around, dance, wave and chat. Only people whose taste matches yours can see you.</p><div class="row" style="justify-content:center"><button class="big" id="wgo">Spawn in</button></div></div></div>
@@ -251,7 +266,7 @@ a.tip{display:inline-flex;align-items:center;min-height:56px;padding:0 22px;bord
 
 <div class="sheet" id="shShare" hidden><div class="glass panel" style="text-align:center">
   <h3>Share your twin</h3><img class="cardimg" id="cardImg" alt="Your shareable music twin card">
-  <p class="fine">Long-press the card to save it for your story.</p>
+  <div class="row" style="justify-content:center;margin-top:10px"><button class="gbtn isave" type="button" id="cardSave"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>Save image</button></div>
   <textarea id="shareTxt" rows="3" readonly aria-label="Share text" style="margin-top:12px"></textarea>
   <div class="row" style="justify-content:center"><button class="big" id="nshare" type="button" hidden>Share</button><button class="big" id="copy" type="button">Copy text + link</button><button class="gbtn" type="button" data-close>Close</button></div>
 </div></div>
@@ -269,8 +284,8 @@ a.tip{display:inline-flex;align-items:center;min-height:56px;padding:0 22px;bord
   <h3>Photo with your twins</h3><p class="fine" style="margin-top:6px">Snapped inside Twin Plaza. No camera, no real photos.</p>
   <p class="fine" id="phWait" hidden>Getting everyone to pose…</p>
   <img class="cardimg" id="phImg" alt="Your Bop with your twins in Twin Plaza" style="width:min(260px,62vw);min-height:120px">
-  <p class="fine">Long-press or right-click the photo to save it for your story.</p>
-  <div class="row" style="justify-content:center"><button class="big" type="button" id="shuffle">New pose</button><button class="gbtn" type="button" data-close>Done</button></div>
+  <div class="row" style="justify-content:center"><button class="big isave" type="button" id="phSave"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>Save photo</button><button class="big" type="button" id="phShare" hidden>Share</button></div>
+  <div class="row" style="justify-content:center"><button class="gbtn" type="button" id="shuffle">New pose</button><button class="gbtn" type="button" data-close>Done</button></div>
 </div></div>
 </div></div>
 <div class="sheet" id="shWorld" hidden><form class="glass panel" id="worldForm" autocomplete="off">
@@ -283,6 +298,20 @@ a.tip{display:inline-flex;align-items:center;min-height:56px;padding:0 22px;bord
   <p class="err" id="wErr" role="status"></p>
   <div class="row"><button class="big" type="submit">Spawn in</button><button class="gbtn" type="button" data-close>Cancel</button></div>
 </form></div>
+<div class="gbox" id="gbox" hidden><div class="glass gpanel">
+  <div class="ghead"><b id="gTitle">Ludo</b><button class="gbtn" id="gLeave" type="button">Leave</button></div>
+  <div class="gseats" id="gSeats"></div>
+  <canvas id="gcv" aria-label="Game board"></canvas>
+  <div class="gfoot"><span class="gdie" id="gDie" hidden aria-live="polite"></span><p id="gMsg" role="status"></p></div>
+  <div class="gacts"><button class="big" id="gRoll" type="button" hidden>Roll 🎲</button><button class="big" id="gStart" type="button" hidden>Start</button><button class="big" id="gAgain" type="button" hidden>Play again</button></div>
+</div></div>
+<div class="sheet" id="shGames" hidden><div class="glass panel">
+  <h3>🎲 Games</h3>
+  <p class="fine" style="margin-top:6px">Play with twins in your plaza room. Bop bots fill empty seats.</p>
+  <div id="gList" style="margin-top:14px"></div>
+  <div class="gnew"><button class="big" id="gNewLudo" type="button">Start Ludo</button><button class="big gsec" id="gNewTtt" type="button">Tic-tac-toe</button></div>
+  <div class="row" style="justify-content:center"><button class="gbtn" type="button" data-close>Close</button></div>
+</div></div>
 <div class="toast glass" id="toast" hidden role="status"></div>
 
 <script>
@@ -429,29 +458,32 @@ const rid=()=>(crypto.randomUUID?crypto.randomUUID():'10000000-1000-4000-8000-10
 function deviceKeys(){let id=store.get('twin_id'),sec=store.get('twin_secret');if(!id||!sec||sec.length<32){id=rid();sec=rid().replace(/-/g,'')+rid().replace(/-/g,'');store.set('twin_id',id);store.set('twin_secret',sec)}return{id,sec}}
 const withTimeout=(p,ms)=>Promise.race([p,new Promise(res=>setTimeout(()=>res({timeout:1}),ms))]);
 /* shared room logic: join the first plaza room with space, only while you're in the plaza */
-function makeRoom(open){let conn=null,state={},subs=[],peers=[],t=null,last=0,joining=null,retry=null;
+function makeRoom(open){let conn=null,state={},subs=[],evs=[],peers=[],t=null,last=0,joining=null,retry=null;
+  const onEv=(from,d)=>evs.forEach(f=>{try{f(from,d)}catch(e){}});
   const emit=()=>{here=peers.filter(p=>p.presence&&p.presence.w===1).length+(conn&&state.w===1&&!peers.some(p=>p.isMe)?1:0);memPill();subs.forEach(f=>f({peers,joined:[],left:[],updated:[]}))};
   const onPeers=ps=>{peers=ps;emit()};
   const onDrop=()=>{conn=null;peers=[];emit();if(state.w===1&&!retry)retry=setTimeout(()=>{retry=null;flush()},2500)};
-  async function join(){for(let i=0;i<40;i++){const r=await open(i,onPeers,onDrop);if(r==='full')continue;if(r)conn=r;return}}
+  async function join(){for(let i=0;i<40;i++){const r=await open(i,onPeers,onDrop,onEv);if(r==='full')continue;if(r)conn=r;return}}
   const flush=async()=>{t=null;last=Date.now();if(state.w===1){if(!conn){if(!joining)joining=join().finally(()=>{joining=null});await joining}
       if(conn)conn.send(state);else if(!retry)retry=setTimeout(()=>{retry=null;flush()},4000)}
     else if(conn){const c=conn;conn=null;peers=[];c.close();emit()}};
   return{presence(patch){for(const[k,v]of Object.entries(patch||{})){if(v===null)delete state[k];else state[k]=v}if(!t)t=setTimeout(flush,Math.max(0,300-(Date.now()-last)));return Promise.resolve()},
-    onPeers(f){subs.push(f);setTimeout(()=>f({peers,joined:peers,left:[],updated:[]}),0);return()=>{}}}}
+    onPeers(f){subs.push(f);setTimeout(()=>f({peers,joined:peers,left:[],updated:[]}),0);return()=>{}},
+    emit(d){if(conn&&conn.emit)conn.emit(d)},onEvent(f){evs.push(f)},myId(){return conn&&conn.id||null}}}
 /* Cloudflare backend: same-site /api (Worker + D1 + Durable Objects) */
 function cfBackend(base,k){const K={id:k.id,sec:k.sec};
   // plain-text POSTs with the device key in the body: works from any site with no extra CORS round trip
   const call=async(path,body)=>{const r=await fetch(base+path,{method:'POST',body:JSON.stringify({...K,...(body||{})})});if(!r.ok)throw new Error('api '+r.status);return r.json()};
   const wsUrl=i=>{const u=new URL(base+'/plaza',location.href);u.protocol=u.protocol==='https:'?'wss:':'ws:';u.searchParams.set('room',i);return u.href};
-  function open(i,onPeers,onDrop){return new Promise(res=>{let x,done=false,me=null,ping=null;const map=new Map();const fin=v=>{if(!done){done=true;res(v)}};
+  function open(i,onPeers,onDrop,onEv){return new Promise(res=>{let x,done=false,me=null,ping=null;const map=new Map();const fin=v=>{if(!done){done=true;res(v)}};
     const list=()=>[...map].map(([id,s])=>({peer:id,isMe:false,kind:'viewer',guest:false,presence:s||{},updatedAt:Date.now()}));
     try{x=new WebSocket(wsUrl(i))}catch(e){fin(null);return}
     const to=setTimeout(()=>{try{x.close()}catch(e){}fin(null)},7000);
-    const conn={send(s){if(x.readyState===1)try{x.send(JSON.stringify({t:'p',s}))}catch(e){}},close(){done=true;clearInterval(ping);try{x.close(1000)}catch(e){}}};
+    const conn={id:null,send(s){if(x.readyState===1)try{x.send(JSON.stringify({t:'p',s}))}catch(e){}},emit(d){if(x.readyState===1)try{x.send(JSON.stringify({t:'e',d}))}catch(e){}},close(){done=true;clearInterval(ping);try{x.close(1000)}catch(e){}}};
     x.onmessage=e=>{let d;try{d=JSON.parse(e.data)}catch(_){return}
       if(d.t==='full'){clearTimeout(to);fin('full');return}
-      if(d.t==='hi'){clearTimeout(to);me=d.id;(d.peers||[]).forEach(p=>map.set(p.id,p.s));ping=setInterval(()=>{try{x.send('ping')}catch(e){}},25000);fin(conn);onPeers(list());return}
+      if(d.t==='hi'){clearTimeout(to);me=d.id;conn.id=me;(d.peers||[]).forEach(p=>map.set(p.id,p.s));ping=setInterval(()=>{try{x.send('ping')}catch(e){}},25000);fin(conn);onPeers(list());return}
+      if(d.t==='e'&&d.id!==me){if(onEv&&d.d)onEv(d.id,d.d);return}
       if(d.t==='p'&&d.id!==me){map.set(d.id,d.s);onPeers(list())}else if(d.t==='x'){map.delete(d.id);onPeers(list())}};
     x.onclose=()=>{clearTimeout(to);clearInterval(ping);if(!done){fin(null);return}if(me&&!conn.closed){conn.closed=true;onDrop()}};
     const c0=conn.close;conn.close=()=>{conn.closed=true;c0()};x.onerror=()=>{}})}
@@ -463,9 +495,10 @@ function cfBackend(base,k){const K={id:k.id,sec:k.sec};
     room(){return makeRoom(open)}}}
 /* Supabase backend (kept as an option) */
 function sbBackend(c,k){
-  function open(i,onPeers,onDrop){return new Promise(res=>{const x=c.channel('plaza-'+i,{config:{presence:{key:k.id}}});let done=false,closed=false;
+  function open(i,onPeers,onDrop,onEv){return new Promise(res=>{const x=c.channel('plaza-'+i,{config:{presence:{key:k.id},broadcast:{self:false}}});let done=false,closed=false;
     const read=()=>Object.entries(x.presenceState()).map(([id,m])=>({peer:id,by:null,isMe:id===k.id,sameTab:id===k.id,kind:'viewer',guest:false,presence:(m&&m[m.length-1])||{},updatedAt:Date.now()}));
-    const conn={send(s){x.track(s).catch(()=>{})},close(){closed=true;x.untrack().catch(()=>{}).finally(()=>{try{c.removeChannel(x)}catch(e){}})}};
+    const conn={id:k.id,send(s){x.track(s).catch(()=>{})},emit(d){x.send({type:'broadcast',event:'g',payload:{from:k.id,d}}).catch(()=>{})},close(){closed=true;x.untrack().catch(()=>{}).finally(()=>{try{c.removeChannel(x)}catch(e){}})}};
+    x.on('broadcast',{event:'g'},m=>{const p=m&&m.payload;if(p&&p.from!==k.id&&p.d&&onEv)onEv(String(p.from),p.d)});
     x.on('presence',{event:'sync'},()=>{const ps=read();if(!done){done=true;if(ps.filter(p=>!p.isMe).length>=50){c.removeChannel(x);res('full');return}res(conn)}onPeers(ps)})
      .subscribe(s=>{if(s==='SUBSCRIBED')setTimeout(()=>{if(!done){done=true;res(conn)}},1500);else if(s==='CHANNEL_ERROR'||s==='TIMED_OUT'){if(!done){done=true;res(null)}else if(!closed){closed=true;onDrop()}}})})}
   return{
@@ -563,6 +596,9 @@ function render(){const t=ranked[0],p=t.p,sa=t.shared.map(s=>s.name);
   $('#pinBtn').hidden=true;
   if(t.pct>=95&&!isExample){$('#top').insertAdjacentHTML('beforeend','<div class="soul">✨ Soulmate unlocked</div>');SNOW.set('disco',6000);SNOW.burst()}
   if(artists.some(a=>norm(a)==='bop'))setTimeout(()=>toast('You listen to Bop? Bop is blushing 🥹'),900);
+  const top1=norm(artists[0]||''),fan=FAN[top1];
+  if(!isExample&&t.p.a&&t.p.a[0]&&top1&&norm(t.p.a[0])===top1){$('#top').insertAdjacentHTML('beforeend',`<div class="soul">🎧 Same #1: ${esc(artists[0])}</div>`);SNOW.set('notes',6000)}
+  SNOW.tint(fan&&!isExample?fan.c:null);if(fan&&!isExample&&!fanSeen.has(top1)){fanSeen.add(top1);setTimeout(()=>toast(fan.t),1800)}
   const realN=ranked.filter(m=>m.p.live).length;$('#waitNote').hidden=isExample||realN>=3;
   $('#waitNote').textContent=myRow?'✓ You\'re saved. New twins join all the time, so check back in 1 hour or tomorrow.':'⏳ Few real twins yet. Enter the plaza to save your spot, then check back in 1 hour or tomorrow.';
   $('#exbar').hidden=!isExample;$('#resH').textContent=isExample?'Example twin':'Your music twin';
@@ -573,6 +609,16 @@ $('#again').onclick=()=>{show('home');$('#homeErr').textContent=''};
 $('#shareBtn').onclick=()=>openSheet('#shShare');
 if(navigator.share){$('#nshare').hidden=false;$('#copy').className='gbtn'}
 $('#exDrop').onclick=()=>$('#file').click();
+/* save an image: a real download where the browser allows it, otherwise the phone's share menu ("Save image") */
+async function saveImg(blob,name){if(!blob){toast('One moment, still drawing…');return}
+  const iOS=/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+  if(iOS&&navigator.canShare){try{const f=new File([blob],name,{type:blob.type||'image/png'});if(navigator.canShare({files:[f]})){await navigator.share({files:[f]});return}}catch(e){if(e&&e.name==='AbortError')return}}
+  const u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);toast('Saved to your downloads')}
+async function shareImg(blob,name,text){if(!blob)return;try{const f=new File([blob],name,{type:blob.type||'image/png'});if(navigator.canShare&&navigator.canShare({files:[f]}))await navigator.share({files:[f],text})}catch(e){}}
+$('#phSave').onclick=()=>saveImg(phBlob,'twin-plaza-photo.jpg');
+$('#cardSave').onclick=()=>saveImg(cardBlob,'my-music-twin.png');
+if(navigator.share&&navigator.canShare){$('#phShare').hidden=false;$('#phShare').className='gbtn'}
+$('#phShare').onclick=()=>shareImg(phBlob,'twin-plaza-photo.jpg','Hanging out with my music twins 💚 '+SHARE_URL);
 $('#nshare').onclick=async()=>{const full=$('#shareTxt').value;
   try{if(cardBlob&&navigator.canShare){const f=new File([cardBlob],'my-music-twin.png',{type:'image/png'});if(navigator.canShare({files:[f]})){await navigator.share({files:[f],text:full,title:'Twinn for Spotify'});return}}
     await navigator.share({title:'Twinn for Spotify',text:shareBase,url:SHARE_URL})}catch(e){}};
@@ -580,6 +626,12 @@ $('#copy').onclick=async()=>{const ta=$('#shareTxt');try{await navigator.clipboa
 
 /* ---------- share card ---------- */
 let cardUrl=null;
+const FAN={bts:{c:['#c9a6ff','#a06bff','#ffffff'],t:'💜 BTS fan snow unlocked'},taylorswift:{c:['#ffd1e8','#c9e7ff','#fff4b8','#ffffff'],t:'✨ Swiftie snow unlocked'},
+  billieeilish:{c:['#7cfc9a','#b6ff3b','#ffffff'],t:'💚 Billie fan snow unlocked'},arijitsingh:{c:['#ffd59a','#ffe9c4','#ffffff'],t:'🎙️ Arijit fan snow unlocked'},
+  blackpink:{c:['#ff7ab8','#1b1320','#ffffff'],t:'🖤💗 Blink snow unlocked'},weeknd:{c:['#ff4d5a','#ffffff'],t:'❤️ Weeknd fan snow unlocked'},
+  charlixcx:{c:['#8ace00','#b6ff3b'],t:'💚 Brat snow unlocked'},coldplay:{c:['#ff5c8a','#ffd24a','#1ed760','#5bc8ff','#a06bff'],t:'🌈 Coldplay fan snow unlocked'},
+  anirudhravichander:{c:['#4dd2ff','#ffffff'],t:'🔥 Anirudh fan snow unlocked'},anirudh:{c:['#4dd2ff','#ffffff'],t:'🔥 Anirudh fan snow unlocked'}};
+const fanSeen=new Set();
 const SHARE_URL='https://twinn.pages.dev';let shareBase='',cardBlob=null,isExample=false;
 async function card(t){try{await Promise.all([document.fonts.load('700 120px Fredoka'),document.fonts.load('600 60px Fredoka')])}catch(e){}
   const c=document.createElement('canvas');c.width=1080;c.height=1920;const x=c.getContext('2d');x.fillStyle='#0a0a10';x.fillRect(0,0,1080,1920);
@@ -598,9 +650,9 @@ async function card(t){try{await Promise.all([document.fonts.load('700 120px Fre
 
 /* ---------- photo booth (in-app only, no camera) ---------- */
 const svgImg=s=>new Promise(res=>{const im=new Image();im.onload=()=>res(im);im.onerror=()=>res(null);im.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(s.replace('<svg ','<svg xmlns="http://www.w3.org/2000/svg" width="400" height="414" '))});
-let phUrl=null,phPosed=true;
+let phUrl=null,phBlob=null,phPosed=true;
 async function showSnap(posed){if(!window.STW)return;phPosed=posed;$('#shuffle').textContent=posed?'New pose':'Snap again';$('#phImg').removeAttribute('src');$('#phWait').hidden=false;$('#phWait').textContent='Getting everyone to pose…';$('#shPhoto').hidden=false;
-  try{const b=await STW.snap({posed});if(phUrl)URL.revokeObjectURL(phUrl);phUrl=URL.createObjectURL(b);$('#phImg').src=phUrl;$('#phWait').hidden=true}catch(e){$('#phWait').textContent="Couldn't take the photo. Try again."}}
+  try{const b=await STW.snap({posed});phBlob=b;if(phUrl)URL.revokeObjectURL(phUrl);phUrl=URL.createObjectURL(b);$('#phImg').src=phUrl;$('#phWait').hidden=true}catch(e){$('#phWait').textContent="Couldn't take the photo. Try again."}}
 $('#photoBtn').onclick=()=>showSnap(true);
 $('#shuffle').onclick=()=>showSnap(phPosed);
 $('#wcam').onclick=()=>{const w=$('#world');w.classList.remove('flash');void w.offsetWidth;w.classList.add('flash');setTimeout(()=>showSnap(false),380)};
@@ -615,7 +667,7 @@ $('#wgo').onclick=()=>{};
 function ui(on){$('#ui').classList.toggle('gone',!on);$('#wtwins').hidden=on||!(window.STW&&STW.spawned())}
 /* falling snow over the menus (pauses in the plaza, when the tab is hidden, and calms down for reduced motion).
    Easter eggs can switch it to music notes, disco colours, or shake it like a snow globe. */
-const SNOW=(()=>{const cv=$('#snow'),U=$('#ui');const off={set(){},burst(){}};if(!cv||!cv.getContext)return off;const x=cv.getContext('2d');let W=0,H=0,fl=[],raf=0,mode='snow',until=0;
+const SNOW=(()=>{const cv=$('#snow'),U=$('#ui');const off={set(){},burst(){},tint(){}};if(!cv||!cv.getContext)return off;const x=cv.getContext('2d');let W=0,H=0,fl=[],raf=0,mode='snow',until=0,tint=null;
   const calm=matchMedia('(prefers-reduced-motion: reduce)').matches,DISCO=['#1ed760','#ff5c8a','#7c95ff','#ffd24a','#8af0cf','#ffffff'];
   const mk=top=>({x:Math.random()*W,y:top?-6:Math.random()*H,r:.9+Math.random()*Math.random()*3.8,v:.3+Math.random()*.75,w:Math.random()*6.28,a:.5+Math.random()*.45,u:0,c:Math.floor(Math.random()*DISCO.length)});
   function size(){const d=Math.min(2,devicePixelRatio||1);W=innerWidth;H=innerHeight;cv.width=W*d;cv.height=H*d;x.setTransform(d,0,0,d,0,0);
@@ -623,13 +675,22 @@ const SNOW=(()=>{const cv=$('#snow'),U=$('#ui');const off={set(){},burst(){}};if
   function tick(){raf=0;if(U.classList.contains('gone')||document.hidden)return;x.clearRect(0,0,W,H);const k=calm?.3:1,m=Date.now()<until?mode:'snow';
     x.textAlign='center';x.textBaseline='middle';
     for(const f of fl){f.y+=f.v*k*(.7+f.r*.3)-f.u;f.u*=.95;f.w+=.01*k;f.x+=(Math.sin(f.w)*.4+.12)*k+(f.u>.5?Math.sin(f.w*7)*f.u*.25:0);if(f.y>H+6||f.x>W+6||f.x<-6||f.y<-60){Object.assign(f,mk(true))}
-      x.globalAlpha=f.a;x.fillStyle=m==='disco'?DISCO[f.c]:'#fff';
+      x.globalAlpha=f.a;x.fillStyle=m==='disco'?DISCO[f.c]:tint?tint[f.c%tint.length]:'#fff';
       if(m==='notes'){x.font=`${Math.round(10+f.r*5)}px sans-serif`;x.fillText(f.r>2.2?'♫':'♪',f.x,f.y)}else{x.beginPath();x.arc(f.x,f.y,m==='disco'?f.r+.6:f.r,0,6.2832);x.fill()}}
     x.globalAlpha=1;raf=requestAnimationFrame(tick)}
   const go=()=>{if(!raf&&!U.classList.contains('gone')&&!document.hidden)raf=requestAnimationFrame(tick)};
   addEventListener('resize',size);size();go();document.addEventListener('visibilitychange',go);
   new MutationObserver(go).observe(U,{attributes:true,attributeFilter:['class']});
-  return{set(m,ms){mode=m;until=Date.now()+ms;go()},burst(){if(calm)return;for(const f of fl){f.u=3+Math.random()*7;f.y=Math.max(f.y,H*.35+Math.random()*H*.65)}go()}}})();
+  return{set(m,ms){mode=m;until=Date.now()+ms;go()},tint(c){tint=c&&c.length?c:null;go()},burst(){if(calm)return;for(const f of fl){f.u=3+Math.random()*7;f.y=Math.max(f.y,H*.35+Math.random()*H*.65)}go()}}})();
+
+/* ---------- tiny original sounds, made in the browser (only after you tap or type something) ---------- */
+const MUSIC=(()=>{let ac=null;const A=()=>{try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume();return ac}catch(e){return null}};
+  const tone=(a,f,t,d,type,v)=>{const o=a.createOscillator(),g=a.createGain();o.type=type;o.frequency.setValueAtTime(f,t);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.01);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g).connect(a.destination);o.start(t);o.stop(t+d+.03)};
+  const kick=(a,t)=>{const o=a.createOscillator(),g=a.createGain();o.frequency.setValueAtTime(150,t);o.frequency.exponentialRampToValueAtTime(45,t+.18);g.gain.setValueAtTime(.45,t);g.gain.exponentialRampToValueAtTime(.001,t+.22);o.connect(g).connect(a.destination);o.start(t);o.stop(t+.25)};
+  const hat=(a,t)=>{const n=a.createBufferSource(),b=a.createBuffer(1,Math.floor(a.sampleRate*.05),a.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;n.buffer=b;const f=a.createBiquadFilter();f.type='highpass';f.frequency.value=7000;const g=a.createGain();g.gain.setValueAtTime(.1,t);g.gain.exponentialRampToValueAtTime(.001,t+.05);n.connect(f).connect(g).connect(a.destination);n.start(t)};
+  return{hum(){const a=A();if(!a)return;const t=a.currentTime+.03;[523.25,659.25,783.99,659.25,1046.5].forEach((f,i)=>tone(a,f,t+i*.13,.24,'triangle',.13))},
+    beat(){const a=A();if(!a)return;const t=a.currentTime+.05,q=.24;for(let i=0;i<16;i++){const u=t+i*q;if(i%2===0)kick(a,u);else hat(a,u);if(i%4===0)tone(a,[110,110,146.83,130.81][i/4|0],u,.45,'sawtooth',.06);if(i%4===2)tone(a,[440,523.25,587.33,523.25][i/4|0],u,.18,'square',.03)}}}})();
+window.MUSIC=MUSIC;
 
 /* ---------- easter eggs ---------- */
 (()=>{const seasonHat=()=>{const d=new Date(),m=d.getMonth(),day=d.getDate();return m===11&&day>=24&&day<=26?'santa':(m===11&&day===31)||(m===0&&day===1)?'party':'beanie'};
@@ -637,7 +698,7 @@ const SNOW=(()=>{const cv=$('#snow'),U=$('#ui');const off={set(){},burst(){}};if
   // 1. tap Bop five times
   let taps=[],busy=false;$('#homeBop').addEventListener('click',()=>{const h=$('#homeBop');h.classList.remove('boing');void h.offsetWidth;h.classList.add('boing');
     const now=Date.now();taps=taps.filter(t=>now-t<2500);taps.push(now);if(taps.length<5||busy)return;taps=[];busy=true;
-    homeBop('lol');h.classList.add('spin');SNOW.set('notes',7000);toast('Hehe, that tickles! ♪');
+    homeBop('lol');h.classList.add('spin');SNOW.set('notes',7000);MUSIC.hum();toast('Hehe, that tickles! ♪');
     setTimeout(()=>{homeBop();h.classList.remove('spin');busy=false},2600)});
   // 2. Konami code: disco snow
   const K=['ArrowUp','ArrowUp','ArrowDown','ArrowDown','ArrowLeft','ArrowRight','ArrowLeft','ArrowRight','b','a'];let ki=0;
@@ -726,7 +787,7 @@ const OUT = [['pine', -2.4, 2.5, 1.1], ['pine', -3, 8.5, 1.3], ['pine', -2.2, 14
   ['pine', N + 1.8, 3.5, 1.1], ['pine', N + 2.6, 11.5, 1.3], ['pine', 5, N + 2.2, 1.2], ['pine', 12.5, N + 2.8, 1.1], ['snowman', N + 1.7, N + 1.4, 1], ['lamp', N + 1.2, 7.8, 1], ['lamp', 8.6, N + 1.2, 1]];
 const hashI = (a, b) => (((a * 73856093) ^ (b * 19349663)) >>> 0);
 const PLANK = ['#b97f4e', '#b07548', '#c0875a', '#a96f43', '#b67b4b'];
-let blizzardUntil = 0, liveNow = 0;
+let blizzardUntil = 0, liveNow = 0, partyUntil = 0;
 const snow = Array.from({ length: 240 }, (_, i) => ({ x: ((i * 7919) % 1000) / 1000, y: ((i * 104729) % 997) / 997, r: 0.8 + (i % 4) * 0.55, s: 18 + (i % 5) * 9, d: (i % 7) / 7 * 6.28 }));
 const flakes = Array.from({ length: 18 }, (_, i) => ({ u: ((i * 37) % 100) / 100, v: ((i * 61) % 100) / 100, s: 0.06 + (i % 4) * 0.025, r: 1 + (i % 3) * 0.5 }));
 
@@ -819,7 +880,7 @@ function send(patch) { if (room) room.presence(patch).catch(() => {}); }
 /* ---------- drawing ---------- */
 function drawFloor(now) {
   poly([iso(-0.45, N), iso(N, N), iso(N, N, -0.22), iso(-0.45, N, -0.22)], '#6e4b33'); poly([iso(N, -0.45), iso(N, N), iso(N, N, -0.22), iso(N, -0.45, -0.22)], '#5c3e2a');
-  const ph = reduce() ? 0 : now / 420;
+  const party = performance.now() < partyUntil, ph = reduce() ? 0 : now / (party ? 120 : 420);
   for (let x = 0; x < N; x++) for (let y = 0; y < N; y++) {
     if (x >= DANCE.x0 && x < DANCE.x1 && y >= DANCE.y0 && y < DANCE.y1) { const k = (Math.floor(ph) + x * 3 + y * 5) % 4; poly([iso(x, y), iso(x + 1, y), iso(x + 1, y + 1), iso(x, y + 1)], ['#ff6c50', '#5b74ff', '#ffd24a', '#8af0cf'][k]); continue; }
     for (let s = 0; s < 2; s++) { const y0 = y + s * 0.5, inR = x >= RUG.x0 && x < RUG.x1 && y0 >= RUG.y0 && y0 < RUG.y1;
@@ -1008,6 +1069,7 @@ $('#wchat').addEventListener('submit', e => { e.preventDefault(); const inp = $(
   say(me, m); addLog('You', m, true); send({ m, mt: Date.now() }); inp.value = '';
   const lm = m.toLowerCase();
   if (/let it snow/.test(lm)) { blizzardUntil = performance.now() + 12000; addLog('Twin Plaza', '❄️ Blizzard! Everyone, grab a cocoa', false); }
+  if (/drop the beat/.test(lm)) { partyUntil = performance.now() + 4200; try { window.MUSIC && MUSIC.beat(); } catch (e) {} addLog('Twin Plaza', '🔊 Beat dropped! Dance floor is lit', false); emote(me, 'dance'); for (const c of chars.values()) if (c !== me && Math.hypot(c.x - me.x, c.y - me.y) < 9) setTimeout(() => emote(c, 'dance'), 150 + Math.random() * 600); }
   if (/\bdance\b|\/dance/.test(lm)) { emote(me, 'dance'); for (const c of chars.values()) if (c !== me && Math.hypot(c.x - me.x, c.y - me.y) < 7) setTimeout(() => emote(c, 'dance'), 200 + Math.random() * 800); }
   for (const c of chars.values()) if (c.npc && Math.hypot(c.x - me.x, c.y - me.y) < 4) setTimeout(() => emote(c, ['heart', 'wave', 'note'][Math.floor(Math.random() * 3)]), 500 + Math.random() * 900); });
 $('#wemo').onclick = () => { $('#wemos').hidden = !$('#wemos').hidden; };
@@ -1066,6 +1128,341 @@ function leave() { if (!spawned) return; chars.delete('me'); me = null; spawned 
 window.STW = { spawn, leave, snap, refresh() { if (!spawned) npcs(); gate(); }, spawned: () => spawned };
 function gate() { $('#wgate').hidden = true; }
 npcs(); gate(); requestAnimationFrame(frame);
+})();
+
+</script>
+<script>
+/* Twin Plaza mini games: Ludo (2–4 players) and Tic-tac-toe.
+   Whoever starts a table runs the game and sends the board to everyone at it.
+   Twins in the same plaza room can join from the Games menu; Bop bots fill empty seats,
+   so there is always someone to play with. */
+(() => {
+  const $ = s => document.querySelector(s);
+  const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const clean = (s, n) => String(s == null ? '' : s).replace(/[\u0000-\u001f\u007f]/g, '').trim().slice(0, n);
+  const rid = () => Math.random().toString(36).slice(2, 9);
+  const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const COL = ['#ff5c6a', '#1ed760', '#ffd24a', '#5b74ff'];
+  const BOTS = ['Bop', 'Bopsy', 'Boppy', 'Bopster'];
+  const TWIN_MIN = 30;
+  const tell = m => { try { toast(m); } catch (e) {} };
+
+  /* ---------- Ludo board geometry (15 × 15 grid) ---------- */
+  const TRACK = [[6,1],[6,2],[6,3],[6,4],[6,5],[5,6],[4,6],[3,6],[2,6],[1,6],[0,6],[0,7],[0,8],[1,8],[2,8],[3,8],[4,8],[5,8],[6,9],[6,10],[6,11],[6,12],[6,13],[6,14],[7,14],[8,14],[8,13],[8,12],[8,11],[8,10],[8,9],[9,8],[10,8],[11,8],[12,8],[13,8],[14,8],[14,7],[14,6],[13,6],[12,6],[11,6],[10,6],[9,6],[8,5],[8,4],[8,3],[8,2],[8,1],[8,0],[7,0],[6,0]];
+  const START = [0, 13, 26, 39], SAFE = new Set([0, 8, 13, 21, 26, 34, 39, 47]);
+  const HOME = [[[7,1],[7,2],[7,3],[7,4],[7,5]], [[1,7],[2,7],[3,7],[4,7],[5,7]], [[7,13],[7,12],[7,11],[7,10],[7,9]], [[13,7],[12,7],[11,7],[10,7],[9,7]]];
+  const YARD = [[0,0],[0,9],[9,9],[9,0]];
+  const FIN = [[6.85,7.5],[7.5,6.85],[8.15,7.5],[7.5,8.15]];
+  const abs = (seat, p) => (START[seat] + p) % 52;
+  // progress p: -1 in the yard, 0..50 on the track, 51..55 in the home lane, 56 finished
+  function spot(seat, p, i) {
+    if (p < 0) { const [r, c] = YARD[seat]; return [c + 1.75 + (i % 2) * 2.5, r + 1.75 + (i >> 1) * 2.5]; }
+    if (p >= 56) { const [x, y] = FIN[seat]; return [x + ((i % 2) - .5) * .42, y + ((i >> 1) - .5) * .42]; }
+    const [r, c] = p <= 50 ? TRACK[abs(seat, p)] : HOME[seat][p - 51];
+    return [c + .5, r + .5];
+  }
+  const canMove = (s, seat, i, d) => { const p = s.tok[seat][i]; return p !== 56 && (p < 0 ? d === 6 : p + d <= 56); };
+  const moves = (s, seat, d) => [0, 1, 2, 3].filter(i => canMove(s, seat, i, d));
+
+  /* ---------- state ---------- */
+  let room = null, peers = [], T = null, connecting = null, raf = 0, dieAnim = 0, lastDie = 0;
+  const shown = {}; // animated token positions
+  const myName = () => clean($('#wnick') && $('#wnick').value, 16) || 'Twin';
+  const myPid = () => (room && room.myId && room.myId()) || 'me';
+  const online = () => !!(room && room.emit && room.myId && room.myId());
+  const send = d => { try { if (online()) room.emit(d); } catch (e) {} };
+  const seatName = (s, i) => (s.seats[i] && clean(s.seats[i].n, 16)) || 'Bop';
+  const mySeat = () => !T || !T.s || !T.s.seats ? -1 : T.host ? 0 : T.s.seats.findIndex(x => x && x.pid === myPid());
+
+  function connect() {
+    if (!connecting) connecting = (async () => {
+      try { if (window.TWIN_ROOM_P) room = await window.TWIN_ROOM_P; } catch (e) { room = null; }
+      if (room) { room.onPeers(ch => { peers = ch.peers || []; watch(); if (!$('#shGames').hidden) list(); }); if (room.onEvent) room.onEvent(onEvent); }
+      return room;
+    })();
+    return connecting;
+  }
+
+  /* ---------- Games menu ---------- */
+  const isTwin = pr => { try { const a = (Array.isArray(pr.a) ? pr.a : []).filter(x => typeof x === 'string').slice(0, 5), g = (Array.isArray(pr.g) ? pr.g : []).filter(x => typeof x === 'string').slice(0, 6); return ST.scoreOf({ a, g }).pct >= TWIN_MIN; } catch (e) { return false; } };
+  const openTables = () => online() ? peers.filter(p => !p.isMe && p.presence && p.presence.w === 1 && p.presence.gt && p.presence.gt.ph === 'lobby' && (p.presence.gt.g === 'ludo' || p.presence.gt.g === 'ttt') && isTwin(p.presence)).map(p => ({ pid: String(p.peer), id: String(p.presence.gt.id || ''), g: p.presence.gt.g, h: clean(p.presence.gt.h, 16) || 'A twin', n: Math.max(1, p.presence.gt.n | 0) })) : [];
+  function list() {
+    const ts = openTables(), L = $('#gList');
+    L.innerHTML = ts.length
+      ? ts.map((t, k) => `<div class="gtab"><span><b>${esc(t.h)}</b>'s ${t.g === 'ttt' ? 'Tic-tac-toe' : 'Ludo'} · ${t.n}/${t.g === 'ttt' ? 2 : 4}</span><button class="big" type="button" data-k="${k}">Join</button></div>`).join('')
+      : `<p class="fine">${online() ? 'No open tables in your room yet. Start one and twins can join.' : 'You\'ll play with Bop bots.'}</p>`;
+    L.querySelectorAll('[data-k]').forEach(b => b.onclick = () => join(ts[+b.dataset.k]));
+  }
+  function openMenu() { connect().then(() => { list(); openSheet('#shGames'); }); }
+  const closeMenu = () => { $('#shGames').hidden = true; };
+
+  /* ---------- tables ---------- */
+  let advKey = '';
+  function advertise() {
+    if (!room) return;
+    const s = T && T.host ? T.s : null, gt = s ? { id: T.id, g: T.g, h: myName(), n: s.seats.filter(x => x && !x.bot).length, ph: s.ph } : null, k = JSON.stringify(gt);
+    if (k === advKey) return; advKey = k;
+    try { room.presence({ gt }); } catch (e) {}
+  }
+  function create(g) {
+    closeMenu(); if (T) leave(true);
+    const max = g === 'ttt' ? 2 : 4;
+    T = { id: rid(), g, host: true, hostPid: myPid(), s: { g, ph: 'lobby', seats: Array(max).fill(null), v: 0 }, last: Date.now(), miss: {} };
+    T.s.seats[0] = { pid: myPid(), n: myName() };
+    if (!online()) { start(); } else { advertise(); }
+    show(); render();
+  }
+  function join(t) {
+    if (!t) return; closeMenu(); if (T) leave(true);
+    T = { id: t.id, g: t.g, host: false, hostPid: t.pid, s: null, seen: Date.now() };
+    send({ k: 'join', tb: t.id, n: myName() });
+    show(); render();
+    setTimeout(() => { if (T && !T.host && !T.s) bye('That table didn\'t answer. Try another one.'); }, 8000);
+  }
+  function start() {
+    const s = T.s;
+    if (T.g === 'ludo') {
+      const humans = s.seats.map((x, i) => x && !x.bot ? i : -1).filter(i => i >= 0);
+      if (humans.length <= 2) {
+        if (humans.length === 2 && humans[1] !== 2) { s.seats[2] = s.seats[humans[1]]; s.seats[humans[1]] = null; }
+        if (!s.seats[2]) s.seats[2] = { pid: 'bot', n: BOTS[2], bot: 1 };
+        s.seats[1] = s.seats[3] = null; s.order = [0, 2];
+      } else { for (let i = 0; i < 4; i++) if (!s.seats[i]) s.seats[i] = { pid: 'bot', n: BOTS[i], bot: 1 }; s.order = [0, 1, 2, 3]; }
+      Object.assign(s, { ph: 'play', turn: 0, dice: 0, rolled: false, six: 0, tok: [[-1,-1,-1,-1],[-1,-1,-1,-1],[-1,-1,-1,-1],[-1,-1,-1,-1]], win: -1, msg: '', auto: null });
+    } else {
+      if (!s.seats[1]) s.seats[1] = { pid: 'bot', n: BOTS[1], bot: 1 };
+      Object.assign(s, { ph: 'play', turn: 0, b: '.........', win: -1, msg: '' });
+    }
+    changed();
+  }
+  function changed() {
+    if (!T || !T.host) return;
+    T.s.v = (T.s.v || 0) + 1; T.last = Date.now();
+    send({ k: 'st', tb: T.id, s: T.s }); advertise(); render();
+  }
+  function leave(quiet) {
+    if (!T) return;
+    if (T.host) send({ k: 'end', tb: T.id }); else send({ k: 'leave', tb: T.id });
+    const wasHost = T.host; T = null; if (wasHost) advertise();
+    if (!quiet) hide();
+  }
+  function bye(m) { tell(m); T = null; hide(); }
+  function dropSeat(pid) {
+    const s = T.s, i = s.seats.findIndex(x => x && x.pid === pid); if (i < 0) return;
+    const who = seatName(s, i);
+    s.seats[i] = s.ph === 'lobby' ? null : { pid: 'bot', n: BOTS[i], bot: 1 };
+    tell(`${who} left the table`); changed();
+  }
+  // notice people who left the plaza without saying bye
+  function watch() {
+    if (!T || !online()) return;
+    const here = new Set(peers.map(p => String(p.peer))), now = Date.now();
+    if (T.host) {
+      for (const [i, x] of T.s.seats.entries()) if (i > 0 && x && !x.bot) {
+        if (here.has(x.pid)) delete T.miss[x.pid]; else if (!T.miss[x.pid]) T.miss[x.pid] = now; else if (now - T.miss[x.pid] > 6000) { delete T.miss[x.pid]; dropSeat(x.pid); }
+      }
+    } else if (here.has(T.hostPid)) T.seen = now; else if (now - T.seen > 7000) bye('The host left the table');
+  }
+
+  /* ---------- messages ---------- */
+  function onEvent(from, d) {
+    if (!d || typeof d !== 'object' || !T || d.tb !== T.id) return;
+    if (T.host) {
+      const s = T.s;
+      if (d.k === 'join') {
+        if (s.seats.some(x => x && x.pid === from)) { changed(); return; }
+        const free = (T.g === 'ttt' ? [1] : [2, 1, 3]).find(i => !s.seats[i]);
+        if (s.ph !== 'lobby' || free == null) { send({ k: 'full', tb: T.id, to: from }); return; }
+        s.seats[free] = { pid: from, n: clean(d.n, 16) || 'Twin' }; tell(`${s.seats[free].n} joined your table`); changed();
+      } else if (d.k === 'leave') dropSeat(from);
+      else if (d.k === 'act') { const i = s.seats.findIndex(x => x && x.pid === from); if (i >= 0) act(i, d.a); }
+    } else if (from === T.hostPid) {
+      T.seen = Date.now();
+      if (d.k === 'st' && d.s && typeof d.s === 'object' && Array.isArray(d.s.seats)) { T.s = d.s; render(); }
+      else if (d.k === 'end') bye('The host closed the table');
+      else if (d.k === 'full' && d.to === myPid()) bye('That table is full or already playing');
+    }
+  }
+  function sendAct(a) { if (!T || !T.s) return; if (T.host) act(mySeat(), a); else send({ k: 'act', tb: T.id, a }); }
+
+  /* ---------- rules (run by the host) ---------- */
+  function act(seat, a) {
+    const s = T.s; if (!a || s.ph !== 'play' || seat !== s.turn) return;
+    if (T.g === 'ttt') { const i = a.i | 0; if (a.t !== 'mark' || i < 0 || i > 8 || s.b[i] !== '.') return; tttMark(s, i); changed(); return; }
+    if (s.auto) return;
+    if (a.t === 'roll' && !s.rolled) ludoRoll(s);
+    else if (a.t === 'move' && s.rolled && canMove(s, seat, a.i | 0, s.dice)) ludoMove(s, a.i | 0);
+    else return;
+    changed();
+  }
+  function ludoRoll(s) {
+    const d = 1 + Math.floor(Math.random() * 6), now = Date.now();
+    s.dice = d; s.rolled = true; s.six = d === 6 ? s.six + 1 : 0; s.msg = ''; s.roll = (s.roll || 0) + 1;
+    if (s.six === 3) { s.msg = 'Three 6s in a row! Turn passes'; s.auto = { k: 'pass', at: now + 1100 }; return; }
+    const ms = moves(s, s.turn, d);
+    if (!ms.length) { s.msg = 'No moves'; s.auto = { k: 'pass', at: now + 1000 }; return; }
+    if (new Set(ms.map(i => s.tok[s.turn][i])).size === 1) s.auto = { k: 'move', i: ms[0], at: now + 700 };
+  }
+  function ludoMove(s, i) {
+    const seat = s.turn, d = s.dice, p0 = s.tok[seat][i], p = p0 < 0 ? 0 : p0 + d;
+    s.tok[seat][i] = p; let extra = d === 6, cap = 0; s.msg = '';
+    if (p <= 50) { const a = abs(seat, p); if (!SAFE.has(a)) for (const o of s.order) if (o !== seat) s.tok[o].forEach((q, j) => { if (q >= 0 && q <= 50 && abs(o, q) === a) { s.tok[o][j] = -1; cap++; } }); }
+    if (cap) { extra = true; s.msg = `${seatName(s, seat)} captured a token!`; }
+    if (p === 56) { extra = true; s.msg = `${seatName(s, seat)} got a token home!`; }
+    s.rolled = false;
+    if (s.tok[seat].every(q => q === 56)) { s.win = seat; s.ph = 'end'; s.msg = `${seatName(s, seat)} wins! 🎉`; return; }
+    if (!extra) nextTurn(s);
+  }
+  function nextTurn(s) { s.rolled = false; s.six = 0; const k = s.order.indexOf(s.turn); s.turn = s.order[(k + 1) % s.order.length]; }
+  function pick(s, ms) {
+    const seat = s.turn, d = s.dice; let best = ms[0], top = -1e9;
+    for (const i of ms) {
+      const p0 = s.tok[seat][i], p = p0 < 0 ? 0 : p0 + d; let sc = p0 < 0 ? 40 : p / 10;
+      if (p === 56) sc += 60; if (p > 50 && p0 <= 50) sc += 25;
+      if (p <= 50) { const a = abs(seat, p); if (SAFE.has(a)) sc += 15; else for (const o of s.order) if (o !== seat) s.tok[o].forEach(q => { if (q >= 0 && q <= 50 && abs(o, q) === a) sc += 100; }); }
+      if (sc > top) { top = sc; best = i; }
+    }
+    return best;
+  }
+  const LINES = [[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
+  function tttWinner(b) { for (const [a, c, e] of LINES) if (b[a] !== '.' && b[a] === b[c] && b[a] === b[e]) return b[a] === 'X' ? 0 : 1; return b.includes('.') ? -1 : 2; }
+  function tttMark(s, i) {
+    s.b = s.b.slice(0, i) + (s.turn ? 'O' : 'X') + s.b.slice(i + 1);
+    const w = tttWinner(s.b); if (w >= 0) { s.win = w; s.ph = 'end'; s.msg = w === 2 ? 'It\'s a draw!' : `${seatName(s, w)} wins! 🎉`; } else s.turn ^= 1;
+  }
+  function tttBot(s) {
+    const b = s.b, me = s.turn ? 'O' : 'X', op = s.turn ? 'X' : 'O', free = [...b].map((c, i) => c === '.' ? i : -1).filter(i => i >= 0);
+    const wins = ch => free.find(i => tttWinner(b.slice(0, i) + ch + b.slice(i + 1)) === (ch === 'X' ? 0 : 1));
+    if (Math.random() < .2) return free[Math.floor(Math.random() * free.length)]; // Bop is beatable
+    let i = wins(me); if (i == null) i = wins(op); if (i == null && b[4] === '.') i = 4;
+    if (i == null) { const cs = [0, 2, 6, 8].filter(j => b[j] === '.'); i = (cs.length ? cs : free)[Math.floor(Math.random() * (cs.length || free.length))]; }
+    return i;
+  }
+  function botStep() {
+    const s = T.s;
+    if (T.g === 'ttt') { tttMark(s, tttBot(s)); changed(); return; }
+    if (!s.rolled) { ludoRoll(s); changed(); return; }
+    const ms = moves(s, s.turn, s.dice); if (!ms.length) nextTurn(s); else ludoMove(s, pick(s, ms)); changed();
+  }
+  // host clock: bots play quickly, and a twin who goes quiet for 25s gets an automatic move
+  setInterval(() => {
+    if (!T || !T.host || !T.s || T.s.ph !== 'play') return;
+    const s = T.s, now = Date.now();
+    if (s.auto) { if (now >= s.auto.at) { const a = s.auto; s.auto = null; if (a.k === 'pass') nextTurn(s); else ludoMove(s, a.i); changed(); } return; }
+    const seat = s.seats[s.turn];
+    if (now - T.last >= (seat && seat.bot ? 750 : 25000)) botStep();
+  }, 200);
+  setInterval(watch, 2000);
+
+  /* ---------- drawing ---------- */
+  const gbox = () => $('#gbox');
+  function show() { gbox().hidden = false; if (!raf) raf = requestAnimationFrame(draw); }
+  function hide() { gbox().hidden = true; }
+  function render() {
+    const box = gbox(); if (!box || box.hidden) return;
+    const s = T && T.s, me = mySeat(), g = T ? T.g : 'ludo';
+    $('#gTitle').textContent = g === 'ttt' ? 'Tic-tac-toe' : 'Ludo';
+    if (!s) { $('#gSeats').innerHTML = ''; $('#gMsg').textContent = 'Joining the table…'; ['#gRoll', '#gStart', '#gAgain'].forEach(k => $(k).hidden = true); $('#gDie').hidden = true; return; }
+    const idx = s.ph === 'lobby' ? s.seats.map((x, i) => i) : (s.order || [0, 1]);
+    $('#gSeats').innerHTML = idx.map(i => { const x = s.seats[i]; const col = g === 'ttt' ? (i ? COL[3] : COL[1]) : COL[i];
+      return `<span class="gseat${s.ph === 'play' && s.turn === i ? ' on' : ''}${x ? '' : ' empty'}"><i style="background:${col}"></i>${x ? esc(clean(x.n, 16)) + (x.bot ? ' 🤖' : '') + (i === me ? ' (you)' : '') : 'Open seat'}${g === 'ttt' && x ? ` <b>${i ? 'O' : 'X'}</b>` : ''}</span>`; }).join('');
+    let m = '';
+    if (s.ph === 'lobby') m = T.host ? (online() ? 'Twins in your room can join now. Start whenever you like, and Bop bots fill the empty seats.' : 'Start to play with Bop bots.') : `Waiting for ${seatName(s, 0)} to start…`;
+    else if (s.ph === 'play') m = (s.turn === me ? (g === 'ttt' ? 'Your turn' : s.rolled ? (s.auto ? 'Moving…' : 'Tap a glowing token') : 'Your turn: roll!') : `${seatName(s, s.turn)}'s turn`) + (s.msg ? ' · ' + s.msg : '');
+    else m = s.msg || 'Game over';
+    $('#gMsg').textContent = m;
+    $('#gStart').hidden = !(T.host && s.ph === 'lobby');
+    $('#gAgain').hidden = !(T.host && s.ph === 'end');
+    $('#gRoll').hidden = !(g === 'ludo' && s.ph === 'play' && s.turn === me && !s.rolled && !s.auto);
+    const die = $('#gDie'); die.hidden = g !== 'ludo' || s.ph === 'lobby';
+    if (g === 'ludo' && s.roll !== lastDie) { lastDie = s.roll; dieAnim = performance.now(); }
+    if (g === 'ludo') die.style.color = COL[s.turn] || '#fff';
+  }
+  function draw(now) {
+    raf = 0; const box = gbox(); if (!box || box.hidden) return;
+    const cv = $('#gcv'), w = cv.clientWidth; if (!w) { raf = requestAnimationFrame(draw); return; }
+    const dpr = Math.min(2, devicePixelRatio || 1); if (cv.width !== Math.round(w * dpr)) { cv.width = cv.height = Math.round(w * dpr); }
+    const x = cv.getContext('2d'); x.setTransform(dpr, 0, 0, dpr, 0, 0); x.clearRect(0, 0, w, w);
+    const s = T && T.s, g = T ? T.g : 'ludo';
+    if (g === 'ttt') drawTtt(x, w, s); else drawLudo(x, w, s, now);
+    // dice face
+    const die = $('#gDie'); if (s && g === 'ludo' && !die.hidden) { const rolling = now - dieAnim < 450 && !calm(); const f = rolling ? 1 + Math.floor(now / 70) % 6 : s.dice; die.textContent = f ? '⚀⚁⚂⚃⚄⚅'[f - 1] : '🎲'; die.classList.toggle('roll', rolling); }
+    raf = requestAnimationFrame(draw);
+  }
+  function rrect(x, a, b, w, h, r) { x.beginPath(); x.moveTo(a + r, b); x.arcTo(a + w, b, a + w, b + h, r); x.arcTo(a + w, b + h, a, b + h, r); x.arcTo(a, b + h, a, b, r); x.arcTo(a, b, a + w, b, r); x.closePath(); }
+  function drawLudo(x, W, s, now) {
+    const c = W / 15;
+    rrect(x, 0, 0, W, W, c * .6); x.fillStyle = '#f7f4ee'; x.fill(); x.save(); x.clip();
+    // yards
+    YARD.forEach(([r, cc], i) => { x.fillStyle = COL[i]; x.fillRect(cc * c, r * c, 6 * c, 6 * c); x.fillStyle = '#fff'; rrect(x, (cc + 1) * c, (r + 1) * c, 4 * c, 4 * c, c * .5); x.fill();
+      for (let k = 0; k < 4; k++) { const [px, py] = spot(i, -1, k); x.beginPath(); x.arc(px * c, py * c, c * .55, 0, 7); x.fillStyle = COL[i] + '33'; x.fill(); } });
+    // track
+    x.lineWidth = 1; x.strokeStyle = 'rgba(27,19,32,.18)';
+    TRACK.forEach(([r, cc], k) => { const st = START.indexOf(k); x.fillStyle = st >= 0 ? COL[st] : '#fff'; x.fillRect(cc * c, r * c, c, c); x.strokeRect(cc * c, r * c, c, c);
+      if (SAFE.has(k) && st < 0) { x.fillStyle = 'rgba(27,19,32,.28)'; x.font = `${c * .62}px sans-serif`; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText('★', (cc + .5) * c, (r + .55) * c); } });
+    HOME.forEach((lane, i) => lane.forEach(([r, cc]) => { x.fillStyle = COL[i]; x.fillRect(cc * c, r * c, c, c); x.strokeRect(cc * c, r * c, c, c); }));
+    // centre
+    const C = [7.5 * c, 7.5 * c], tri = (i, a, b) => { x.beginPath(); x.moveTo(C[0], C[1]); x.lineTo(a[0] * c, a[1] * c); x.lineTo(b[0] * c, b[1] * c); x.closePath(); x.fillStyle = COL[i]; x.fill(); };
+    tri(0, [6, 6], [6, 9]); tri(1, [6, 6], [9, 6]); tri(2, [9, 6], [9, 9]); tri(3, [6, 9], [9, 9]);
+    x.restore();
+    if (!s || !s.tok) return;
+    // tokens, animated one square at a time
+    const me = mySeat(), mine = s.ph === 'play' && s.turn === me && s.rolled && !s.auto ? moves(s, me, s.dice) : [];
+    const at = new Map(), pts = [];
+    for (const seat of s.order) for (let i = 0; i < 4; i++) {
+      const key = seat * 4 + i, p = s.tok[seat][i]; let d = shown[key];
+      if (d == null || p < 0 || d > p) d = p;
+      else if (d < p && now - (shown['t' + key] || 0) > (calm() ? 0 : 95)) { d = d < 0 ? 0 : d + 1; shown['t' + key] = now; }
+      shown[key] = d;
+      const [px, py] = spot(seat, d, i), k2 = d < 0 || d >= 56 ? 'y' + key : px + ',' + py; const n = at.get(k2) || 0; at.set(k2, n + 1);
+      pts.push({ seat, i, px: (px + n * .18) * c, py: (py - n * .12) * c, glow: seat === me && mine.includes(i) });
+    }
+    for (const t of pts) {
+      if (t.glow) { x.beginPath(); x.arc(t.px, t.py, c * (.52 + .08 * Math.sin(now / 160)), 0, 7); x.fillStyle = 'rgba(255,255,255,.55)'; x.fill(); }
+      x.beginPath(); x.arc(t.px, t.py + c * .08, c * .36, 0, 7); x.fillStyle = 'rgba(0,0,0,.25)'; x.fill();
+      x.beginPath(); x.arc(t.px, t.py, c * .36, 0, 7); x.fillStyle = COL[t.seat]; x.fill(); x.lineWidth = c * .09; x.strokeStyle = '#fff'; x.stroke();
+      x.lineWidth = 1.2; x.strokeStyle = 'rgba(27,19,32,.55)'; x.stroke();
+      x.beginPath(); x.arc(t.px - c * .1, t.py - c * .1, c * .09, 0, 7); x.fillStyle = 'rgba(255,255,255,.7)'; x.fill();
+    }
+    if (T) { T.pts = pts; T.cell = c; }
+  }
+  function drawTtt(x, W, s) {
+    rrect(x, 0, 0, W, W, 22); x.fillStyle = 'rgba(255,255,255,.08)'; x.fill();
+    const c = W / 3; x.strokeStyle = 'rgba(255,255,255,.35)'; x.lineWidth = 4; x.lineCap = 'round';
+    for (let k = 1; k < 3; k++) { x.beginPath(); x.moveTo(k * c, 14); x.lineTo(k * c, W - 14); x.stroke(); x.beginPath(); x.moveTo(14, k * c); x.lineTo(W - 14, k * c); x.stroke(); }
+    if (!s || !s.b) return; x.lineWidth = 12;
+    [...s.b].forEach((m, i) => { const cx = (i % 3 + .5) * c, cy = ((i / 3 | 0) + .5) * c, r = c * .28;
+      if (m === 'X') { x.strokeStyle = COL[1]; x.beginPath(); x.moveTo(cx - r, cy - r); x.lineTo(cx + r, cy + r); x.moveTo(cx + r, cy - r); x.lineTo(cx - r, cy + r); x.stroke(); }
+      if (m === 'O') { x.strokeStyle = COL[3]; x.beginPath(); x.arc(cx, cy, r, 0, 7); x.stroke(); } });
+  }
+  function tap(e) {
+    if (!T || !T.s || T.s.ph !== 'play') return;
+    const cv = $('#gcv'), r = cv.getBoundingClientRect(), px = e.clientX - r.left, py = e.clientY - r.top, s = T.s, me = mySeat();
+    if (s.turn !== me) return;
+    if (T.g === 'ttt') { const i = Math.floor(py / (r.width / 3)) * 3 + Math.floor(px / (r.width / 3)); if (s.b[i] === '.') sendAct({ t: 'mark', i }); return; }
+    if (!s.rolled) { sendAct({ t: 'roll' }); return; }
+    let best = null, bd = 1e9; for (const t of T.pts || []) if (t.glow) { const d = Math.hypot(t.px - px, t.py - py); if (d < bd) { bd = d; best = t; } }
+    if (best && bd < T.cell * 1.1) sendAct({ t: 'move', i: best.i });
+  }
+
+  /* ---------- wiring ---------- */
+  function init() {
+    if (!$('#gbox')) return;
+    $('#wgames').onclick = openMenu;
+    $('#gNewLudo').onclick = () => connect().then(() => create('ludo'));
+    $('#gNewTtt').onclick = () => connect().then(() => create('ttt'));
+    $('#gStart').onclick = () => { if (T && T.host && T.s.ph === 'lobby') start(); };
+    $('#gAgain').onclick = () => { if (T && T.host && T.s.ph === 'end') { const keep = T.s.seats; T.s = { g: T.g, ph: 'lobby', seats: keep, v: T.s.v }; start(); } };
+    $('#gRoll').onclick = () => sendAct({ t: 'roll' });
+    $('#gLeave').onclick = () => leave();
+    $('#gcv').addEventListener('click', tap);
+    $('#wleave').addEventListener('click', () => leave());
+    // the Games button appears with the other plaza controls
+    const sync = () => { $('#wgames').hidden = $('#wtwins').hidden; };
+    new MutationObserver(sync).observe($('#wtwins'), { attributes: true, attributeFilter: ['hidden'] }); sync();
+    window.TwinGames = { open: openMenu, _t: () => T, _bot: () => { if (!T || !T.host || T.s.ph !== 'play') return; const s = T.s; if (s.auto) { const a = s.auto; s.auto = null; if (a.k === 'pass') nextTurn(s); else ludoMove(s, a.i); changed(); return; } botStep(); } };
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
 })();
 
 </script>

@@ -171,7 +171,7 @@ export default {
   },
 };
 
-/* ---------- Twin Plaza room: relays presence (position, chat, emotes) between up to 50 people ---------- */
+/* ---------- Twin Plaza room: relays presence (position, chat, emotes) and game moves between up to 50 people ---------- */
 export class Plaza extends DurableObject {
   constructor(ctx, env) {
     super(ctx, env);
@@ -197,8 +197,10 @@ export class Plaza extends DurableObject {
   webSocketMessage(ws, msg) {
     if (typeof msg !== "string" || msg.length > 1500) return;
     let d; try { d = JSON.parse(msg); } catch { return; }
-    if (!d || d.t !== "p" || !d.s || typeof d.s !== "object" || Array.isArray(d.s)) return;
     const a = ws.deserializeAttachment(); if (!a) return;
+    // game moves (Ludo, Tic-tac-toe): relayed as-is to the others in the room, never stored
+    if (d && d.t === "e" && d.d && typeof d.d === "object" && !Array.isArray(d.d)) { this.broadcast(ws, JSON.stringify({ t: "e", id: a.id, d: d.d })); return; }
+    if (!d || d.t !== "p" || !d.s || typeof d.s !== "object" || Array.isArray(d.s)) return;
     a.s = d.s; ws.serializeAttachment(a);
     this.broadcast(ws, JSON.stringify({ t: "p", id: a.id, s: d.s }));
   }
