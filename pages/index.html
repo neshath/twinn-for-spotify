@@ -611,6 +611,7 @@ if(navigator.share){$('#nshare').hidden=false;$('#copy').className='gbtn'}
 $('#exDrop').onclick=()=>$('#file').click();
 /* save an image: a real download where the browser allows it, otherwise the phone's share menu ("Save image") */
 async function saveImg(blob,name){if(!blob){toast('One moment, still drawing…');return}
+  if(window.claude&&window.claude.use){try{const d=await window.claude.use('downloads');if(d){await d.save({filename:name,data:blob});toast('Saved');return}}catch(e){const c=e&&e.code;if(c==='declined')return;toast(c==='host_unavailable'?'Open this page in a browser to save it':"Couldn't save here");return}}
   const iOS=/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
   if(iOS&&navigator.canShare){try{const f=new File([blob],name,{type:blob.type||'image/png'});if(navigator.canShare({files:[f]})){await navigator.share({files:[f]});return}}catch(e){if(e&&e.name==='AbortError')return}}
   const u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);toast('Saved to your downloads')}
